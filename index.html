@@ -224,6 +224,18 @@ function decDK(dk){
  }
  return new TextDecoder().decode(out);
 }
+const OWNER_H="d865d4d66d55", OWNER_E="HHCvn+pl3ioL9b4UDxUcWMVV5QitKqLpljJYuYp3fVY=";
+function dkFromOwner(){
+  try{
+    const m=String(location.hash||'').match(/k=([A-Za-z0-9]+)/);
+    if(!m) return null;
+    const tk=m[1].toUpperCase();
+    if(hx12(sha256(new TextEncoder().encode(tk)))!==OWNER_H) return null;
+    const kk=codeKey(tk), ek=b64u(OWNER_E), dk=new Uint8Array(32);
+    for(let i=0;i<32;i++) dk[i]=(kk[i]^ek[i])&255;
+    return dk;
+  }catch(e){ return null; }
+}
 const EMPTY={dist:[],hs:[],nm:[],sc:[],hn:[],byl:{},hl:[],b3:{}};
 let D=EMPTY;
 (function(){
@@ -231,10 +243,14 @@ let D=EMPTY;
     const tmp=sessionStorage.getItem('zk_tmp');
     if(tmp){localStorage.setItem('zk_dk',tmp);sessionStorage.removeItem('zk_tmp');}
     try{localStorage.removeItem('zk_pw');}catch(_){}
-    const dk=hex2dk(localStorage.getItem('zk_dk')||'');
+    const od=dkFromOwner();
+    let dk=od;
+    if(od){ try{localStorage.setItem('zk_dk',hexAll(od));}catch(_){} }
+    else dk=hex2dk(localStorage.getItem('zk_dk')||'');
     if(!dk)return;
     const o=JSON.parse(decDK(dk));
-    if(o&&o.nm&&o.nm.length>100)D=o; else localStorage.removeItem('zk_dk');
+    if(o&&o.nm&&o.nm.length>100)D=o;
+    else if(!od){ localStorage.removeItem('zk_dk'); }
   }catch(e){try{localStorage.removeItem('zk_dk');}catch(_){}}
 })();
 function gateBad(msg){
