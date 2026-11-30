@@ -76,8 +76,9 @@ body{font-family:-apple-system,"PingFang SC","Noto Sans SC","Microsoft YaHei",sa
   <div style="max-width:320px;width:100%;text-align:center;">
     <div style="font-size:11px;letter-spacing:.18em;color:#8fa6c4;">GUANGZHOU · 第二批次 · 名额分配</div>
     <div style="font-size:22px;font-weight:700;margin:8px 0 20px;">广州中考志愿排布</div>
-    <input id="gpw" type="password" autocomplete="off" placeholder="请输入访问码" style="width:100%;box-sizing:border-box;padding:13px 14px;border-radius:10px;border:1px solid #2b4059;background:#152538;color:#fff;font-size:15px;outline:none;">
-    <button onclick="doUnlock()" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#2C6E49;color:#fff;font-size:15px;font-weight:600;">进入</button>
+    <input id="gpw" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="请输入访问码" style="-webkit-user-select:text;user-select:text;width:100%;box-sizing:border-box;padding:13px 14px;border-radius:10px;border:1px solid #2b4059;background:#152538;color:#fff;font-size:15px;outline:none;letter-spacing:.04em;">
+    <button onclick="doUnlock()" style="width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#2C6E49;color:#fff;font-size:15px;font-weight:600;">进入</button><button onclick="pasteCode()" style="width:100%;margin-top:8px;padding:11px;border:1px solid #2b4059;border-radius:10px;background:transparent;color:#9fb4cd;font-size:13.5px;cursor:pointer;-webkit-tap-highlight-color:transparent;">从剪贴板粘贴</button>
+    <div id="wvw" style="display:none;margin-top:12px;font-size:11.5px;color:#8fa6c4;line-height:1.75;background:#132234;border:1px solid #22384f;border-radius:10px;padding:10px 12px;text-align:left;"></div>
     <div id="gerr" style="margin-top:10px;font-size:12px;color:#e0755f;min-height:16px;"></div>
     <div style="margin-top:20px;font-size:11.5px;color:#6f8299;line-height:1.75;">本页数据已加密，未获访问码无法读取。<br>一码一人，请勿转发你的码。</div>
   </div>
@@ -904,6 +905,30 @@ function run4(){
   new MutationObserver(function(ms){
     ms.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes, scan); });
   }).observe(document.body||document.documentElement, {childList:true, subtree:true});
+})();
+
+
+function pasteCode(){
+  const el=document.getElementById('gpw'), er=document.getElementById('gerr');
+  if(!el) return;
+  if(navigator.clipboard && navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      const v=(t||'').trim();
+      if(!v){ er.style.color='#e0755f'; er.textContent='剪贴板是空的'; return; }
+      el.value=v; er.style.color='#8fa6c4'; er.textContent='已粘贴，点「进入」';
+    }).catch(function(){ er.style.color='#e0755f'; er.textContent='读不到剪贴板，请手动输入'; });
+  } else {
+    er.style.color='#e0755f'; er.textContent='这个浏览器读不了剪贴板，请手动输入';
+  }
+}
+(function(){
+  const ua=navigator.userAgent||'';
+  const box=document.getElementById('wvw');
+  if(!box) return;
+  if(/doubao|ByteDance|aweme|Toutiao|MicroMessenger|XWEB|MQQBrowser/i.test(ua)){
+    box.style.display='block';
+    box.innerHTML='当前是 App 内置浏览器，下拉与长按粘贴常被限制。<br>建议点右上角「···」选<b>在浏览器打开</b>；或直接点上面的「从剪贴板粘贴」。';
+  }
 })();
 
 </script>
