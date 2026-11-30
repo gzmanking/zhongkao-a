@@ -844,6 +844,68 @@ function run4(){
 (function(){
   if(D!==EMPTY){ const g=document.getElementById('gate'); if(g){g.style.display='none';} }
 })();
+
+/* --- 移动端下拉修复：把原生 select 换成自定义面板，避免 WebView 不弹列表 --- */
+(function(){
+  const BTN_CSS='display:block;width:100%;box-sizing:border-box;text-align:left;padding:13px 14px;border-radius:10px;border:1px solid #d9dfe8;background:#fff;font-family:inherit;font-size:15px;color:#1b2a41;cursor:pointer;-webkit-tap-highlight-color:transparent;';
+  const PAN_CSS='display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid #cfd8e3;border-radius:10px;box-shadow:0 10px 28px rgba(16,32,56,.18);z-index:9000;';
+  function wrap(sel){
+    if(!sel || sel.__zx || sel.id==='') return;
+    sel.__zx=1;
+    const box=document.createElement('div');
+    box.style.cssText='position:relative;margin-top:8px;';
+    const btn=document.createElement('button');
+    btn.type='button'; btn.style.cssText=BTN_CSS;
+    const pan=document.createElement('div');
+    pan.style.cssText=PAN_CSS;
+    sel.parentNode.insertBefore(box, sel);
+    box.appendChild(btn); box.appendChild(pan);
+    sel.style.display='none';
+    function label(){
+      const o=sel.options[sel.selectedIndex];
+      btn.textContent=(o && o.text ? o.text : '点此选择')+'  ▾';
+      btn.style.color=(o && o.text ? '#1b2a41' : '#8b98a8');
+    }
+    function build(){
+      pan.innerHTML='';
+      Array.prototype.forEach.call(sel.options, function(o){
+        const it=document.createElement('div');
+        it.textContent=o.text;
+        it.style.cssText='padding:13px 14px;font-size:15px;line-height:1.35;border-bottom:1px solid #f0f3f7;color:#1b2a41;'+(o.value===sel.value?'background:#eef4ff;font-weight:600;':'');
+        it.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          sel.value=o.value;
+          sel.dispatchEvent(new Event('change'));
+          label(); pan.style.display='none';
+        });
+        pan.appendChild(it);
+      });
+    }
+    btn.addEventListener('click', function(ev){
+      ev.preventDefault(); ev.stopPropagation();
+      build();
+      if(pan.style.display==='block'){ pan.style.display='none'; return; }
+      pan.style.display='block';
+      const cur=pan.querySelector('div[style*="background:#eef4ff"]');
+      if(cur) pan.scrollTop=Math.max(0, cur.offsetTop-120);
+    });
+    document.addEventListener('click', function(){ pan.style.display='none'; }, true);
+    sel.addEventListener('change', label);
+    new MutationObserver(label).observe(sel, {childList:true});
+    label();
+  }
+  function scan(root){
+    if(!root || root.nodeType!==1) return;
+    if(root.tagName==='SELECT') wrap(root);
+    const list=root.querySelectorAll?root.querySelectorAll('select'):[];
+    Array.prototype.forEach.call(list, wrap);
+  }
+  scan(document.body||document.documentElement);
+  new MutationObserver(function(ms){
+    ms.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes, scan); });
+  }).observe(document.body||document.documentElement, {childList:true, subtree:true});
+})();
+
 </script>
 </body>
 </html>
