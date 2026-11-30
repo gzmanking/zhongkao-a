@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>广州中考志愿排布 · 测试版</title>
+<style>
+:root{--navy:#12294A;--red:#C0392B;--redbg:#FBEAE8;--grey:#8A8F98;--line:#E8EBF0;--bg:#F5F6F8;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:#1A1A1A;line-height:1.55;}
+.wrap{max-width:480px;margin:0 auto;padding:16px 14px 60px;}
+.top{background:var(--navy);color:#fff;border-radius:16px;padding:20px 18px;}
+.top h1{font-size:20px;font-weight:700;}
+.top p{font-size:13px;opacity:.85;margin-top:6px;}
+.banner{margin:12px 0;background:#FFF6E8;border:1px solid #F2C98A;border-radius:12px;padding:12px 14px;font-size:13px;color:#8A5A10;}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 3px rgba(18,41,74,.06);}
+.card h2{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:10px;}
+label{display:block;font-size:13px;color:var(--grey);margin:10px 0 4px;}
+select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;}
+.btn{margin-top:14px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--navy);color:#fff;font-size:16px;font-weight:700;}
+.rule li{font-size:13px;margin:8px 0 8px 18px;color:#333;}
+.school{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;}
+.school .nm{font-size:15px;font-weight:600;color:var(--navy);}
+.school .meta{font-size:13px;color:var(--grey);margin-top:4px;}
+.school .gap{font-size:13px;margin-top:6px;}
+.up{color:#2E7D32;} .down{color:var(--red);}
+.locked{position:relative;background:var(--redbg);border:1px dashed var(--red);border-radius:12px;padding:16px;margin-bottom:10px;}
+.locked .t{font-size:14px;font-weight:600;color:var(--navy);margin-bottom:6px;}
+.locked .mask{color:var(--red);font-size:13px;font-weight:600;}
+.locked .why{font-size:12px;color:#999;margin-top:6px;}
+.frow{border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:10px;opacity:.55;}
+.frow .nm{font-size:14px;color:#555;}
+.frow .meta{font-size:12px;color:#999;margin-top:4px;}
+.price{display:flex;gap:10px;margin-top:10px;}
+.price div{flex:1;text-align:center;border:1px solid var(--line);border-radius:10px;padding:12px 6px;}
+.price .v{font-size:18px;font-weight:700;color:var(--navy);}
+.price .l{font-size:12px;color:var(--grey);margin-top:2px;}
+.foot{font-size:12px;color:var(--grey);margin-top:16px;}
+.tag{display:inline-block;background:#EEF2F8;color:var(--navy);font-size:11px;border-radius:6px;padding:2px 8px;margin-left:6px;}
+.note{font-size:12px;color:var(--grey);margin-top:8px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <h1>广州中考志愿排布</h1>
+    <p>第三批次 · 普通录取参考｜内部测试版</p>
+  </div>
+
+  <div class="banner">
+    内部测试、免费预览。<b>红色遮挡部分是正式版付费内容</b>，本次测试暂不可见；可见部分仅作体验，不代表最终录取结果。
+  </div>
+
+  <div class="card">
+    <h2>一、先填你的情况</h2>
+    <label>考生身份</label>
+    <select id="role">
+      <option value="h">本区户籍生</option>
+      <option value="f">随迁子女（非户籍）</option>
+      <option value="w">外区户籍生</option>
+    </select>
+    <label>预估分数（2026 年口径）</label>
+    <input id="score" type="number" min="400" max="800" placeholder="例如 660">
+    <button class="btn" onclick="query()">查参考名单</button>
+    <p class="note">区属学校的本区／外区匹配，正式版按所在区核对后开放；测试版先看全市口径的分数线参考。</p>
+  </div>
+
+  <div class="card rule">
+    <h2>二、先记住三条规则<span class="tag">免费可见</span></h2>
+    <ul>
+      <li>第三批次是<b>多梯度投档、志愿优先、择优录取</b>，不是平行志愿。</li>
+      <li>同一梯度内，先录第一志愿，再录第二志愿；学校前几志愿录满，后面志愿分数再高也不录。</li>
+      <li>达到学校最低分不等于录取，还要看志愿序号、同分序号和剩余计划。</li>
+    </ul>
+  </div>
+
+  <div class="card" id="result" style="display:none;">
+    <h2>三、参考名单（2026 官方分数）</h2>
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <h2>四、正式版会给你什么</h2>
+
+    <div class="locked">
+      <div class="t">为什么有些学校第二志愿就录不满</div>
+      <div class="mask">▓▓▓ 正式版内容 · 测试期暂不可见 ▓▓▓</div>
+      <div class="why">按学校末位志愿序号和梯度线，解释第几志愿还能捡到、第几志愿已经断档。</div>
+    </div>
+
+    <div class="locked">
+      <div class="t">同一分数，不同身份结果差在哪</div>
+      <div class="mask">▓▓▓ 正式版内容 · 测试期暂不可见 ▓▓▓</div>
+      <div class="why">户籍、随迁、外区三类计划分别投档，同一所学校三条线、志愿机会各不相同。</div>
+    </div>
+
+    <div class="locked">
+      <div class="t">六个志愿怎么排顺序（冲 / 稳 / 保）</div>
+      <div class="mask">▓▓▓ 正式版内容 · 测试期暂不可见 ▓▓▓</div>
+      <div class="why">结合你的分数、身份和历年位次，给出志愿顺序建议和保底位置。</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>正式版 · 早鸟价格</h2>
+    <div class="price">
+      <div><div class="v">50</div><div class="l">2027 年 1 月下单</div></div>
+      <div><div class="v">79</div><div class="l">2027 年 3 月下单</div></div>
+      <div><div class="v">99</div><div class="l">2027 年 5 月封顶</div></div>
+    </div>
+    <p class="note">买的是同一套内容：从下单起用到 2027 年 7 月本批次录取结束；5 月名单公布后不再涨价。</p>
+  </div>
+
+  <div class="foot">
+    数据来源：广州市招生考试委员会办公室 2026 年第三批次录取分数公布。<br>
+    2027 年为中考改革首届，分值结构已调整，往年分数不可跨年直接比较，请按位次和梯度位置参考。<br>
+    本页面内容为志愿排布方法参考，不构成录取承诺；录取结果以市招考办公布为准。
+  </div>
+</div>
+
+<script>
+const DATA = {"g": [{"n": "华南师范大学附属中学（石牌校区）", "h": 739, "hv": 1, "f": 741, "w": null}, {"n": "华南师范大学附属中学（知识城校区）", "h": 735, "hv": 1, "f": 735, "w": null}, {"n": "广东实验中学（荔湾校区）", "h": 740, "hv": 1, "f": 740, "w": null}, {"n": "广东实验中学（白云校区）", "h": 720, "hv": 1, "f": 721, "w": null}, {"n": "广东广雅中学（荔湾校区）", "h": 733, "hv": 1, "f": 733, "w": null}, {"n": "广东广雅中学（花都校区）", "h": 717, "hv": 1, "f": 718, "w": null}, {"n": "广州市执信中学（执信路校区）", "h": 732, "hv": 1, "f": 733, "w": null}, {"n": "广州市执信中学（天河校区）", "h": 731, "hv": 1, "f": 731, "w": null}, {"n": "广州市第二中学", "h": 737, "hv": 1, "f": 738, "w": null}, {"n": "广州市第六中学（海珠校区）", "h": 726, "hv": 1, "f": 727, "w": null}, {"n": "广州市第六中学（从化校区）", "h": 674, "hv": 1, "f": 680, "w": null}, {"n": "广州市第六中学（花都校区）", "h": 698, "hv": 1, "f": 698, "w": null}, {"n": "广东华侨中学", "h": 637, "hv": 1, "f": 672, "w": null}, {"n": "广州协和学校", "h": 685, "hv": 1, "f": 686, "w": null}, {"n": "广州大学附属中学", "h": 738, "hv": 1, "f": 738, "w": null}, {"n": "广州市铁一中学（越秀校区）", "h": 638, "hv": 6, "f": 696, "w": null}, {"n": "广州市铁一中学（番禺校区）", "h": 710, "hv": 1, "f": 710, "w": null}, {"n": "广州市铁一中学（白云校区）", "h": 712, "hv": 2, "f": 712, "w": null}, {"n": "广州外国语学校", "h": 712, "hv": 2, "f": 713, "w": null}, {"n": "清华附中湾区学校（智谷校区）", "h": 712, "hv": 3, "f": 714, "w": null}, {"n": "清华附中湾区学校（智慧城校区）", "h": 710, "hv": 1, "f": 712, "w": null}, {"n": "广州市第一中学", "h": 655, "hv": 1, "f": 656, "w": 672}, {"n": "广州市第四中学", "h": 667, "hv": 1, "f": 667, "w": 667}, {"n": "广州市南海中学", "h": 606, "hv": 1, "f": 607, "w": 611}, {"n": "广州市西关外国语学校", "h": 632, "hv": 2, "f": 632, "w": 632}, {"n": "广州市真光中学（校本部）", "h": 690, "hv": 1, "f": 690, "w": 691}, {"n": "广州市真光中学（汾水校区）", "h": 592, "hv": 4, "f": 610, "w": 619}, {"n": "广州市真光中学（广钢校区）", "h": 672, "hv": 2, "f": 672, "w": 672}, {"n": "广州市第三中学", "h": 677, "hv": 1, "f": 678, "w": 677}, {"n": "广州市第七中学（校本部）", "h": 712, "hv": 2, "f": 713, "w": 714}, {"n": "广州市第七中学（麓湖校区）", "h": 666, "hv": 1, "f": 668, "w": 672}, {"n": "广州市第十六中学（校本部）", "h": 712, "hv": 3, "f": 713, "w": 714}, {"n": "广州市第十六中学（水荫校区）", "h": 632, "hv": 5, "f": 642, "w": 636}, {"n": "广州市第十七中学", "h": 632, "hv": 6, "f": 632, "w": 637}, {"n": "广东实验中学越秀学校", "h": 632, "hv": 2, "f": 632, "w": 633}, {"n": "广州市培正中学", "h": 690, "hv": 1, "f": 691, "w": 690}, {"n": "广州市育才中学", "h": 661, "hv": 1, "f": 662, "w": 661}, {"n": "广州市第五中学（校本部）", "h": 705, "hv": 1, "f": 705, "w": 706}, {"n": "广州市第五中学（金碧校区）", "h": 637, "hv": 5, "f": 634, "w": 637}, {"n": "广州市南武中学（校本部）", "h": 683, "hv": 1, "f": 684, "w": 685}, {"n": "广州市南武中学（岭南画派纪念校区）", "h": 592, "hv": 2, "f": 593, "w": null}, {"n": "广州市第九十七中学（校本部）", "h": 645, "hv": 1, "f": 646, "w": 674}, {"n": "广州市第九十七中学（江南新苑校区）", "h": 615, "hv": 1, "f": 637, "w": 617}, {"n": "广州市第四十一中学", "h": 621, "hv": 1, "f": 629, "w": 632}, {"n": "广州市海珠外国语实验中学（校本部）", "h": 672, "hv": 3, "f": 672, "w": 676}, {"n": "广州市海珠外国语实验中学（江海校区）", "h": 593, "hv": 3, "f": 632, "w": 609}, {"n": "广州中学", "h": 708, "hv": 1, "f": 708, "w": 712}, {"n": "广州市第七十五中学", "h": 632, "hv": 6, "f": 633, "w": 632}, {"n": "广州市第一一三中学（金融城校区）", "h": 672, "hv": 2, "f": 673, "w": 673}, {"n": "广州市第一一三中学（元岗校区）", "h": 633, "hv": 2, "f": 637, "w": 654}, {"n": "广州市第八十九中学", "h": 645, "hv": 1, "f": 645, "w": 645}, {"n": "广州市天河中学", "h": 676, "hv": 1, "f": 676, "w": 680}, {"n": "广州奥林匹克中学", "h": 632, "hv": 2, "f": 632, "w": 632}, {"n": "广州市天河外国语学校（珠江新城校区）", "h": 708, "hv": 1, "f": 732, "w": 712}, {"n": "广州市天河外国语学校（智慧城校区）", "h": 712, "hv": 2, "f": 713, "w": 712}, {"n": "广州市培英中学（白云新城校区）", "h": 712, "hv": 2, "f": 712, "w": 714}, {"n": "广州市培英中学（鹤洞校区）", "h": 673, "hv": 2, "f": 673, "w": 685}, {"n": "广州市第六十五中学（江高校区）", "h": 672, "hv": 2, "f": 687, "w": 696}, {"n": "广州市第六十五中学（同德校区）", "h": 632, "hv": 2, "f": 672, "w": 642}, {"n": "广州市第六十五中学（江府校区）", "h": 646, "hv": 1, "f": 668, "w": 653}, {"n": "广州大同中学", "h": 635, "hv": 1, "f": 637, "w": 640}, {"n": "广州市白云中学", "h": 619, "hv": 1, "f": 632, "w": 632}, {"n": "广州彭加木纪念中学", "h": 592, "hv": 4, "f": 599, "w": 592}, {"n": "广东外语外贸大学实验中学", "h": 632, "hv": 3, "f": 632, "w": 632}, {"n": "广州市白云区广州空港实验中学", "h": 599, "hv": 1, "f": 630, "w": 601}, {"n": "广州市白云区颜乐天纪念中学", "h": 578, "hv": 1, "f": 617, "w": 592}, {"n": "广州市白云区培英实验学校（同和校区）", "h": 592, "hv": 2, "f": 634, "w": 594}, {"n": "广州市第八十六中学", "h": 698, "hv": 1, "f": 700, "w": 701}, {"n": "广州市玉岩中学", "h": 712, "hv": 2, "f": 712, "w": 712}, {"n": "广州科学城中学", "h": 672, "hv": 5, "f": 672, "w": 673}, {"n": "北京师范大学广州实验学校", "h": 672, "hv": 2, "f": 672, "w": 672}, {"n": "广州市黄埔区开元学校", "h": 672, "hv": 4, "f": 672, "w": 672}, {"n": "广州实验中学", "h": 682, "hv": 1, "f": 682, "w": 684}, {"n": "广州市黄埔区苏元学校", "h": 672, "hv": 2, "f": 672, "w": 672}, {"n": "广东仲元中学", "h": 709, "hv": 1, "f": 709, "w": 713}, {"n": "广东番禺中学", "h": 672, "hv": 2, "f": 679, "w": 673}, {"n": "广州市番禺区实验中学", "h": 633, "hv": 2, "f": 649, "w": 638}, {"n": "广州市番禺区象贤中学", "h": 666, "hv": 1, "f": 666, "w": 667}, {"n": "广州市番禺区洛溪新城中学", "h": 592, "hv": 3, "f": 596, "w": 592}, {"n": "广州市禺山高级中学", "h": 632, "hv": 3, "f": 635, "w": 633}, {"n": "广州市番禺区大龙中学", "h": 593, "hv": 1, "f": 631, "w": 594}, {"n": "广东第二师范学院番禺附属中学", "h": 596, "hv": 1, "f": 628, "w": 597}, {"n": "广州市花都区秀全中学", "h": 672, "hv": 1, "f": 672, "w": 673}, {"n": "广州市花都区邝维煜纪念中学（校本部）", "h": 640, "hv": 1, "f": 661, "w": 702}, {"n": "广州市花都区邝维煜纪念中学（雅正校区）", "h": 632, "hv": 5, "f": 632, "w": 643}, {"n": "广州市花都区新华中学", "h": 592, "hv": 3, "f": 656, "w": 597}, {"n": "广州市花都区圆玄中学", "h": 590, "hv": 1, "f": 632, "w": 592}, {"n": "广东实验中学花都学校", "h": 632, "hv": 3, "f": 636, "w": 643}, {"n": "广州市南沙第一中学", "h": 632, "hv": 2, "f": 638, "w": 637}, {"n": "广州市南沙东涌中学", "h": 608, "hv": 1, "f": 632, "w": 636}, {"n": "华南师范大学附属南沙中学", "h": 672, "hv": 5, "f": 672, "w": 672}, {"n": "广州市第二中学南沙天元学校", "h": 672, "hv": 2, "f": 672, "w": 672}, {"n": "广州大学附属中学南沙实验学校", "h": 697, "hv": 1, "f": 698, "w": 697}, {"n": "广州市增城区增城中学", "h": 672, "hv": 3, "f": 672, "w": 673}, {"n": "广州市增城区郑中钧中学", "h": 636, "hv": 1, "f": 651, "w": 643}, {"n": "广州市增城区第一中学", "h": 632, "hv": 3, "f": 632, "w": 632}, {"n": "广州市增城区高级中学", "h": 592, "hv": 2, "f": 592, "w": 593}, {"n": "广州市增城区新塘中学", "h": 632, "hv": 4, "f": 632, "w": 632}, {"n": "广州市增城区荔城中学", "h": 592, "hv": 2, "f": 595, "w": 593}, {"n": "广州市增城区应元学校", "h": 663, "hv": 1, "f": 667, "w": 663}, {"n": "广大附中增城实验中学", "h": 672, "hv": 3, "f": 672, "w": 674}, {"n": "广州市从化区从化中学", "h": 604, "hv": 1, "f": 617, "w": 604}, {"n": "广州市从化区第五中学", "h": 564, "hv": 1, "f": 563, "w": 565}, {"n": "广州市从化区流溪中学", "h": 592, "hv": 3, "f": 592, "w": 592}], "p": [{"n": "广州市爱莎文华高中有限公司（公费班）", "s": 718, "sv": 1}, {"n": "广州市为明学校（盛景校区）（公费班）", "s": 633, "sv": 2}, {"n": "广州市为明学校（光大校区）（公费班）", "s": 651, "sv": 1}, {"n": "广州市海珠中学（公费班）", "s": 625, "sv": 1}, {"n": "广州市培才高级中学（公费班）", "s": 635, "sv": 1}, {"n": "广州市海华高级中学（公费班）", "s": 669, "sv": 1}, {"n": "广州思源学校（公费班）", "s": 592, "sv": 3}, {"n": "广州天省实验学校", "s": 664, "sv": 1}, {"n": "广州天省实验学校（公费班）", "s": 716, "sv": 3}, {"n": "广州市华美英语实验学校（普通高中）", "s": 412, "sv": 6}, {"n": "广州市华美英语实验学校（港澳台班）", "s": 422, "sv": 3}, {"n": "广州市华美英语实验学校（公费班）", "s": 658, "sv": 1}, {"n": "广州市庆丰实验学校", "s": 459, "sv": 1}, {"n": "广州市庆丰实验学校（公费班）", "s": 643, "sv": 3}, {"n": "广州市亚加达外国语高级中学（公费班）", "s": 592, "sv": 3}, {"n": "广州市源雅学校（公费班）", "s": 713, "sv": 1}, {"n": "广州市珠江高级中学（公费班）", "s": 662, "sv": 1}, {"n": "广州市华文高级中学（公费班）", "s": 672, "sv": 2}, {"n": "广州市龙外实验学校（公费班）", "s": 672, "sv": 2}, {"n": "广州市实验外语学校", "s": 592, "sv": 2}, {"n": "广州市新侨学校（公费班）", "s": 724, "sv": 1}, {"n": "广州市明珠高级中学有限公司（公费班）", "s": 644, "sv": 1}, {"n": "广州市天健学校（公费班）", "s": 632, "sv": 3}, {"n": "广州南方学院番禺附属中学（公费班）", "s": 640, "sv": 1}, {"n": "广州市衡美高级中学有限公司（公费班）", "s": 607, "sv": 1}, {"n": "广州市星执学校（公费班）", "s": 673, "sv": 2}, {"n": "广州市华万高中有限公司（公费班）", "s": 699, "sv": 1}, {"n": "广州市耀华学校（公费班）", "s": 669, "sv": 1}, {"n": "广州市华德高级中学有限公司（公费班）", "s": 632, "sv": 2}, {"n": "广州市黄广中学", "s": 694, "sv": 1}, {"n": "广州市黄广中学（公费班）", "s": 749, "sv": 1}, {"n": "广州市朝晖高级中学有限公司（原北培）（公费班）", "s": 592, "sv": 2}, {"n": "广州市南外实验学校（公费班）", "s": 671, "sv": 1}, {"n": "广州市南郡高级中学有限公司（原央美现代高级中学）（公费班）", "s": 614, "sv": 1}, {"n": "广州市新亚高级中学（公费班）", "s": 673, "sv": 4}, {"n": "广州市明贤实验高级中学有限公司（公费班）", "s": 632, "sv": 3}, {"n": "广州市维港青藤中学（公费班）", "s": 601, "sv": 2}, {"n": "广州龙涛外国语学校（公费班）", "s": 634, "sv": 2}, {"n": "广州英豪学校（公费班）", "s": 600, "sv": 2}, {"n": "广州市香江中学（公费班）", "s": 633, "sv": 2}, {"n": "广州市黄广附属学校（公费班）", "s": 723, "sv": 1}, {"n": "广州理工实验学校（公费班）", "s": 685, "sv": 1}, {"n": "广州市华商外语实验高级中学有限公司（公费班）", "s": 672, "sv": 2}, {"n": "广州市华汇高级中学有限公司（公费班）", "s": 626, "sv": 1}, {"n": "广州市东江外语实验学校（公费班）", "s": 710, "sv": 1}, {"n": "广州美术学院附中广艺中等职业技术学校有限公司（综合高中）（（绘画）公费班）", "s": 530, "sv": 1}, {"n": "广州市侨光财经职业技术学校（综合高中）（（计算机网络技术）公费班）", "s": 555, "sv": 2}, {"n": "广东实验中学（荔湾校区）（中外合作办学项目）（中美AP课程班）", "s": 555, "sv": 1}, {"n": "广东实验中学（白云校区）（中外合作办学项目）（中英A-Level课程班）", "s": 466, "sv": 3}, {"n": "广东实验中学（白云校区）（中外合作办学项目）（中英课程艺术设计班）", "s": 415, "sv": 1}, {"n": "广东广雅中学（荔湾校区）（中外合作办学项目）", "s": 439, "sv": 5}, {"n": "广州市执信中学（二沙岛校区）（中外合作办学项目）（AP课程）", "s": 471, "sv": 1}, {"n": "广州市执信中学（二沙岛校区）（中外合作办学项目）（A-Level课程）", "s": 459, "sv": 5}, {"n": "广东华侨中学（中外合作办学项目）", "s": 417, "sv": 1}, {"n": "广州外国语学校（中外合作办学项目）（AP课程）", "s": 636, "sv": 2}, {"n": "广州外国语学校（中外合作办学项目）（A-Level课程）", "s": 672, "sv": 2}, {"n": "广州外国语学校（中外合作办学项目）（IB-DP课程）", "s": 502, "sv": 2}, {"n": "广州市西关外国语学校（中外合作办学项目）", "s": 412, "sv": 1}, {"n": "广州市华美英语实验学校（中外合作办学项目）", "s": 412, "sv": 1}, {"n": "广州天省实验学校（中外合作办学项目）", "s": 458, "sv": 1}, {"n": "广州市培英中学（鹤洞校区）（中外合作办学项目）", "s": 424, "sv": 1}, {"n": "广州市实验外语学校（中外合作办学项目）（日语）", "s": 467, "sv": 1}, {"n": "广州市实验外语学校（中外合作办学项目）（英语）", "s": 469, "sv": 1}, {"n": "广州市番禺区象贤中学（中外合作办学项目）", "s": 551, "sv": 1}, {"n": "广州市黄广中学（中外合作办学项目）", "s": 497, "sv": 1}]};
+const ROLE_LABEL={h:'户籍生',f:'随迁子女',w:'外区生'};
+
+function num(v){return typeof v==='number'&&!isNaN(v);}
+
+function query(){
+  const role=document.getElementById('role').value;
+  const score=parseInt(document.getElementById('score').value,10);
+  if(isNaN(score)||score<400||score>800){alert('请输入 400–800 的预估分数');return;}
+  const g=DATA.g.map(s=>({n:s.n,score:role==='h'?s.h:role==='f'?s.f:s.w,vol:role==='h'?s.hv:null}))
+              .filter(x=>num(x.score));
+  const p=DATA.p.map(s=>({n:s.n,score:s.s,vol:s.sv}));
+  const all=g.concat(p);
+  const ok=all.filter(x=>x.score<=score).sort((a,b)=>b.score-a.score);
+  const gap=all.filter(x=>x.score>score&&x.score-score<=30).sort((a,b)=>a.score-b.score);
+
+  const list=document.getElementById('list');
+  list.innerHTML='';
+  const roleName=ROLE_LABEL[role];
+
+  if(ok.length===0){
+    list.innerHTML='<div class="note">按当前身份和分数，2026 年表内没有达到参考线的学校；正式版会结合梯度和保底校再筛一遍。</div>';
+  }else{
+    list.innerHTML+='<div class="note" style="margin-bottom:10px;">按'+roleName+'线，2026 年最低分不高于你的学校，前 2 所先看：</div>';
+    ok.slice(0,2).forEach(x=>{
+      list.innerHTML+='<div class="school">'
+        +'<div class="nm">'+esc(x.n)+'</div>'
+        +'<div class="meta">2026 '+roleName+'最低分：<b>'+x.score+'</b></div>'
+        +'<div class="gap down">末位志愿序号 / 梯度判断 / 志愿顺序建议：<span style="color:var(--red);">正式版解锁</span></div>'
+        +'</div>';
+    });
+    if(ok.length>2){
+      list.innerHTML+='<div class="frow"><div class="nm">▓ 其余 '+ (ok.length-2) +' 所学校</div><div class="meta">正式版查看完整名单与排序建议</div></div>';
+    }
+  }
+
+  if(gap.length>0){
+    list.innerHTML+='<div class="note" style="margin:12px 0 10px;">分数高出你 1–30 分的学校（冲一冲范围）：</div>';
+    gap.slice(0,3).forEach(x=>{
+      list.innerHTML+='<div class="frow"><div class="nm">▓ '+esc(x.n)+'</div><div class="meta">2026 最低分 '+x.score+' · 正式版看差距与志愿机会</div></div>';
+    });
+    if(gap.length>3){
+      list.innerHTML+='<div class="frow"><div class="nm">▓ 其余 '+ (gap.length-3) +' 所</div><div class="meta">正式版查看</div></div>';
+    }
+  }
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+</script>
+</body>
+</html>
