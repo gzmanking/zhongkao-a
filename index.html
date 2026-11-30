@@ -175,7 +175,12 @@ function sha256(bytes){
 function cat(a,b){const r=new Uint8Array(a.length+b.length);r.set(a);r.set(b,a.length);return r;}
 const NITER=20000;
 const KSALT=new Uint8Array([98,206,151,109,221,255,198,93,234,173,110,40,57,245,198,108]);
-const KEYS=[{"h": "14c684b51f6e", "e": "HKOz9jSvnpq7YgH1eSSgxm5XxzMsyPGxNHCFdd7O6mM="}, {"h": "d372a9f44817", "e": "LyoVMo3rmWzqrcGw+yvwo586TcALrBB6ORUHN/a4Ah0="}] ;
+const KEYS_URL="https://gzmanking.github.io/zhongkao-a/keys.json";
+let KEYS=[];
+function loadKeys(){
+  const u=KEYS_URL+"?t="+Date.now();
+  return fetch(u,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){KEYS=(j&&j.ks)||[];return KEYS;});
+}
 function codeKey(c){
  const enc=new TextEncoder();
  let k=sha256(cat(enc.encode(c),KSALT));
@@ -184,11 +189,19 @@ function codeKey(c){
 }
 function b64u(s){const b=atob(s);const o=new Uint8Array(b.length);for(let i=0;i<b.length;i++)o[i]=b.charCodeAt(i);return o;}
 function hx12(u){let s='';for(let i=0;i<u.length;i++)s+=(u[i]&255).toString(16).padStart(2,'0');return s.slice(0,12);}
+function hexAll(u){let s='';for(let i=0;i<u.length;i++)s+=(u[i]&255).toString(16).padStart(2,'0');return s;}
+function hex2dk(h){
+ h=String(h||'').replace(/[^0-9a-fA-F]/g,'');
+ if(h.length!==64) return null;
+ const dk=new Uint8Array(32);
+ for(let i=0;i<32;i++) dk[i]=parseInt(h.substr(i*2,2),16);
+ return dk;
+}
 function dkFrom(c){
  const tag=hx12(sha256(new TextEncoder().encode(c)));
- const it=null; let hit=null;
+ let hit=null;
  for(let i=0;i<KEYS.length;i++){ if(KEYS[i].h===tag){ hit=KEYS[i]; break; } }
- if(!hit) return null;
+ if(!hit||hit.off) return null;
  const kk=codeKey(c), ek=b64u(hit.e), dk=new Uint8Array(32);
  for(let i=0;i<32;i++) dk[i]=(kk[i]^ek[i])&255;
  return dk;
@@ -209,30 +222,39 @@ let D=EMPTY;
 (function(){
   try{
     const tmp=sessionStorage.getItem('zk_tmp');
-    if(tmp){localStorage.setItem('zk_code',tmp);sessionStorage.removeItem('zk_tmp');}
+    if(tmp){localStorage.setItem('zk_dk',tmp);sessionStorage.removeItem('zk_tmp');}
     try{localStorage.removeItem('zk_pw');}catch(_){}
-    const c=localStorage.getItem('zk_code')||'';
-    if(!c)return;
-    const dk=dkFrom(c);
-    if(!dk){localStorage.removeItem('zk_code');return;}
+    const dk=hex2dk(localStorage.getItem('zk_dk')||'');
+    if(!dk)return;
     const o=JSON.parse(decDK(dk));
-    if(o&&o.nm&&o.nm.length>100)D=o; else localStorage.removeItem('zk_code');
-  }catch(e){try{localStorage.removeItem('zk_code');}catch(_){}}
+    if(o&&o.nm&&o.nm.length>100)D=o; else localStorage.removeItem('zk_dk');
+  }catch(e){try{localStorage.removeItem('zk_dk');}catch(_){}}
+})();
+function gateBad(msg){
+  const g=document.getElementById('gate'); if(g) g.style.display='flex';
+  const er=document.getElementById('gerr'); if(er){er.style.color='#e0755f'; er.textContent=msg;}
+}
+(function(){
+  try{
+    const dk=localStorage.getItem('zk_dk'), c=localStorage.getItem('zk_c');
+    if(!dk||!c)return;
+    loadKeys().then(function(){
+      if(!dkFrom(c)){ localStorage.removeItem('zk_dk'); gateBad('这个码已停用，请联系获取新码'); }
+    }).catch(function(){});
+  }catch(e){}
 })();
 function doUnlock(){
   const el=document.getElementById('gpw'), er=document.getElementById('gerr');
   const c=(el&&el.value||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'');
   if(!c){er.textContent='请输入访问码';return;}
-  er.style.color='#8fa6c4'; er.textContent='校验中…';
-  setTimeout(function(){
-    try{
-      const dk=dkFrom(c);
-      if(!dk)throw 0;
-      const o=JSON.parse(decDK(dk));
-      if(!o||!o.nm||o.nm.length<100)throw 0;
-      sessionStorage.setItem('zk_tmp',c); location.reload();
-    }catch(e){ er.style.color='#e0755f'; er.textContent='这个码不认，或者已作废'; }
-  },40);
+  er.style.color='#8fa6c4'; er.textContent='正在核验…';
+  loadKeys().then(function(){
+    const dk=dkFrom(c);
+    if(!dk){ er.style.color='#e0755f'; er.textContent='这个码不认，或者已被停用'; return; }
+    localStorage.setItem('zk_c',c);
+    sessionStorage.setItem('zk_tmp',hexAll(dk));
+    location.reload();
+  }).catch(function(){ er.style.color='#e0755f'; er.textContent='连不上核验服务，请检查网络后重试'; });
 }
 const DIST=D.dist,HS=D.hs,NM=D.nm,SC=D.sc,HN=D.hn,BYL=D.byl,HL=D.hl,B3=D.b3;
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
