@@ -175,11 +175,18 @@ function sha256(bytes){
 function cat(a,b){const r=new Uint8Array(a.length+b.length);r.set(a);r.set(b,a.length);return r;}
 const NITER=20000;
 const KSALT=new Uint8Array([98,206,151,109,221,255,198,93,234,173,110,40,57,245,198,108]);
-const KEYS_URL="https://gzmanking.github.io/zhongkao-a/keys.json";
+const KEYS_JS="https://gzmanking.github.io/zhongkao-a/keys.js";
 let KEYS=[];
 function loadKeys(){
-  const u=KEYS_URL+"?t="+Date.now();
-  return fetch(u,{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){KEYS=(j&&j.ks)||[];return KEYS;});
+  return new Promise(function(res,rej){
+    const old=document.getElementById('kjs');
+    if(old) old.parentNode.removeChild(old);
+    const sc=document.createElement('script');
+    sc.id='kjs'; sc.src=KEYS_JS+"?t="+Date.now();
+    sc.onload=function(){ try{ KEYS=(window.ZKKEYS&&window.ZKKEYS.ks)||[]; res(KEYS); }catch(e){ rej(e); } };
+    sc.onerror=function(){ rej(new Error('net')); };
+    document.head.appendChild(sc);
+  });
 }
 function codeKey(c){
  const enc=new TextEncoder();
