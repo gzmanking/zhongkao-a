@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>广州中考志愿 · 匹配测试版</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#F3F5F9;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#12294A}
+.wrap{max-width:480px;margin:0 auto;padding:0 0 32px}
+.top{background:#12294A;color:#fff;padding:22px 20px 26px}
+.top h1{margin:0;font-size:20px;letter-spacing:.5px}
+.top p{margin:8px 0 0;font-size:13px;color:#B9C4D6;line-height:1.6}
+.bar{margin:0;background:#FBEFD6;color:#7A5B12;font-size:12.5px;padding:10px 20px;line-height:1.65}
+.card{background:#fff;margin:14px 14px 0;border-radius:14px;padding:18px 16px;box-shadow:0 2px 10px rgba(18,41,74,.06)}
+.lab{font-size:13px;color:#7A8494;margin-bottom:8px;letter-spacing:.5px}
+.seg{display:flex;gap:8px}
+.seg button{flex:1;border:1px solid #DDE2EA;background:#fff;border-radius:10px;padding:11px 0;font-size:14px;color:#12294A}
+.seg button.on{background:#12294A;border-color:#12294A;color:#fff}
+select,input[type=number]{width:100%;border:1px solid #DDE2EA;border-radius:10px;padding:12px 12px;font-size:16px;color:#12294A;background:#fff;appearance:none}
+.row{display:flex;gap:10px}
+.row>div{flex:1}
+.chips{display:flex;gap:8px;margin-top:10px}
+.chips button{flex:1;border:0;background:#F1F4F9;border-radius:8px;padding:9px 0;font-size:13.5px;color:#3C4A63}
+.go{width:100%;margin-top:16px;border:0;background:#12294A;color:#fff;border-radius:12px;padding:15px 0;font-size:16.5px;letter-spacing:1px}
+.grad{margin:0 14px;background:#fff;border-radius:14px;padding:16px;margin-top:14px;box-shadow:0 2px 10px rgba(18,41,74,.06)}
+.grad .t{font-size:13px;color:#7A8494}
+.grad .v{font-size:34px;font-weight:800;margin:4px 0 2px}
+.grad .s{font-size:13.5px;color:#C0392B}
+.ladder{display:flex;margin-top:12px;border-radius:8px;overflow:hidden;font-size:10.5px;text-align:center;color:#fff}
+.ladder div{flex:1;padding:6px 0}
+.ladder .on{outline:2px solid #C0392B;outline-offset:-2px}
+.sec{margin:18px 14px 0}
+.sec h3{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:8px}
+.sec h3 em{font-style:normal;font-size:12px;font-weight:400;color:#7A8494}
+.sec .hint{font-size:12.5px;color:#7A8494;margin:0 0 10px;line-height:1.6}
+.item{background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:9px;box-shadow:0 1px 6px rgba(18,41,74,.05)}
+.item .n{font-size:15px;font-weight:600;line-height:1.45}
+.item .m{font-size:12.5px;color:#7A8494;margin-top:5px}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.t1{background:#FDE8E6;color:#C0392B}
+.t2{background:#E8EEF8;color:#2A4B7C}
+.t3{background:#E9F3EA;color:#2E6B39}
+.mk{background:#C0392B;color:#C0392B;border-radius:3px;user-select:none;letter-spacing:1px;padding:0 2px}
+.mkrow{background:#fff;border:1px dashed #E3C3C0;border-radius:12px;padding:13px 14px;margin-bottom:9px;display:flex;align-items:center;justify-content:space-between}
+.mkrow span{font-size:13px;color:#C0392B}
+.why{margin-top:10px;font-size:13px;line-height:1.9;color:#12294A}
+.why b{color:#C0392B}
+.demo{background:#FFFDF7;border:1px solid #EFE3C2}
+.demo .h{font-size:13px;color:#8A6A16;margin-bottom:10px}
+.pay{margin:20px 14px 0;background:#12294A;color:#fff;border-radius:16px;padding:20px 18px}
+.pay h3{margin:0;font-size:18px}
+.pay ul{margin:12px 0 0;padding-left:18px;font-size:13.5px;line-height:2;color:#CBD6E6}
+.pay .p{margin-top:14px;font-size:13px;color:#9FB0C9}
+.pay .big{font-size:30px;font-weight:800;color:#fff;margin-top:6px}
+.pay .big small{font-size:13px;font-weight:400;color:#9FB0C9}
+.pay button{width:100%;margin-top:14px;border:0;background:#fff;color:#12294A;border-radius:12px;padding:14px 0;font-size:16px;font-weight:600}
+.foot{margin:16px 20px 0;font-size:11.5px;color:#98A0AE;line-height:1.85}
+</style></head><body>
+<div class="wrap">
+<div class="top">
+  <h1>广州中考志愿 · 匹配测试版</h1>
+  <p>2026 年官方数据 · 第三批次（普通录取）<br>免费体验版：结果只开放一部分，判断依据打码</p>
+</div>
+<div class="bar">⚠️ 2027 是中考改革首届：语文 140、数学 150、英语 140，化学 70、道法 70、历史 70，总分仍 810。分值结构变了，分数不能跨年直接比，本页按 2026 位次与梯度演示。</div>
+
+<div class="card">
+  <div class="lab">考生所在区</div>
+  <select id="qu">
+    <option>天河区</option><option>越秀区</option><option>荔湾区</option><option>海珠区</option>
+    <option>白云区</option><option>黄埔区</option><option>番禺区</option><option>花都区</option>
+    <option>南沙区</option><option>从化区</option><option>增城区</option>
+  </select>
+  <div class="lab" style="margin-top:14px">考生身份</div>
+  <div class="seg" id="ids">
+    <button class="on" data-k="hz">本区户籍</button>
+    <button data-k="wq">外区户籍</button>
+    <button data-k="sq">随迁子女</button>
+  </div>
+  <div class="lab" style="margin-top:14px">预估中考分数（2026 等效）</div>
+  <input type="number" id="sc" value="690" min="400" max="810" step="1">
+  <div class="chips">
+    <button data-v="650">650</button><button data-v="690">690</button><button data-v="710">710</button><button data-v="730">730</button>
+  </div>
+  <button class="go" id="run">看我能去哪</button>
+</div>
+
+<div class="grad" id="gbox" style="display:none">
+  <div class="t">你的分数在 2026 年所处梯度</div>
+  <div class="v" id="gv"></div>
+  <div class="s" id="gs"></div>
+  <div class="ladder" id="lad"></div>
+</div>
+
+<div id="res"></div>
+
+<div class="card demo">
+  <div class="h">示例：天河区 · 本区户籍 · 690 分（2026）</div>
+  <div class="body" style="font-size:13.5px;line-height:1.95">
+    <div>广州中学 708 分（<span class="tag t1">第一志愿即录满</span>）→ 差 18 分，冲不上。</div>
+    <div style="margin-top:6px">天河中学 676 分（<span class="tag t1">第一志愿即录满</span>）→ 你高 14 分，但<span class="mk">██████████████</span><b>。</b></div>
+    <div style="margin-top:6px">七十五中 632 分（<span class="tag t3">末位志愿 6</span>）→ 这一档才是真正能捡的。</div>
+  </div>
+</div>
+
+<div class="pay">
+  <h3>为什么只给你看一半</h3>
+  <ul>
+    <li>完整的“可报校清单”：正式版按区、按身份分列</li>
+    <li>每一档的判定依据：梯度保护、末位志愿序号、同分序号</li>
+    <li>为什么同分不同命：按你所在初中的名额数算</li>
+  </ul>
+  <div class="big">测试期免费 <small>／ 正式版 2027 年 1 月 50 元</small></div>
+  <div class="p">3 月 79 元 · 5 月名单公布后 99 元封顶，之后不再涨；服务期到 2027 年 7 月本批次录取结束。</div>
+  <button onclick="alert('测试期：本页已免费开放，加入方式见星球置顶帖')">加入，继续看完整版</button>
+</div>
+
+<div class="foot">
+  数据来源：广州市招生考试委员会办公室 2026 年第三批次录取分数公布（公办 104 校 + 民办/中外合作 65 项）。<br>
+  本页仅作志愿排布方法参考，不构成录取承诺；录取结果以市招考办公布为准。测试版统一按户籍口径演示，正式版按身份分列。
+</div>
+</div>
+<script>
+var D={"pub":[{"n":"华南师范大学附属中学（石牌校区）","m":739,"v":1},{"n":"华南师范大学附属中学（知识城校区）","m":735,"v":1},{"n":"广东实验中学（荔湾校区）","m":740,"v":1},{"n":"广东实验中学（白云校区）","m":720,"v":1},{"n":"广东广雅中学（荔湾校区）","m":733,"v":1},{"n":"广东广雅中学（花都校区）","m":717,"v":1},{"n":"广州市执信中学（执信路校区）","m":732,"v":1},{"n":"广州市执信中学（天河校区）","m":731,"v":1},{"n":"广州市第二中学","m":737,"v":1},{"n":"广州市第六中学（海珠校区）","m":726,"v":1},{"n":"广州市第六中学（从化校区）","m":674,"v":1},{"n":"广州市第六中学（花都校区）","m":698,"v":1},{"n":"广东华侨中学","m":637,"v":1},{"n":"广州协和学校","m":685,"v":1},{"n":"广州大学附属中学","m":738,"v":1},{"n":"广州市铁一中学（越秀校区）","m":638,"v":6},{"n":"广州市铁一中学（番禺校区）","m":710,"v":1},{"n":"广州市铁一中学（白云校区）","m":712,"v":2},{"n":"广州外国语学校","m":712,"v":2},{"n":"清华附中湾区学校（智谷校区）","m":712,"v":3},{"n":"清华附中湾区学校（智慧城校区）","m":710,"v":1}],"pv":[{"n":"广州市爱莎文华高中有限公司（公费班）","m":718,"v":1},{"n":"广州市为明学校（盛景校区）（公费班）","m":633,"v":2},{"n":"广州市为明学校（光大校区）（公费班）","m":651,"v":1},{"n":"广州市海珠中学（公费班）","m":625,"v":1},{"n":"广州市培才高级中学（公费班）","m":635,"v":1},{"n":"广州市海华高级中学（公费班）","m":669,"v":1},{"n":"广州思源学校（公费班）","m":592,"v":3},{"n":"广州天省实验学校","m":664,"v":1},{"n":"广州天省实验学校（公费班）","m":716,"v":3},{"n":"广州市华美英语实验学校（普通高中）","m":412,"v":6},{"n":"广州市华美英语实验学校（港澳台班）","m":422,"v":3},{"n":"广州市华美英语实验学校（公费班）","m":658,"v":1},{"n":"广州市庆丰实验学校","m":459,"v":1},{"n":"广州市庆丰实验学校（公费班）","m":643,"v":3},{"n":"广州市亚加达外国语高级中学（公费班）","m":592,"v":3},{"n":"广州市源雅学校（公费班）","m":713,"v":1},{"n":"广州市珠江高级中学（公费班）","m":662,"v":1},{"n":"广州市华文高级中学（公费班）","m":672,"v":2},{"n":"广州市龙外实验学校（公费班）","m":672,"v":2},{"n":"广州市实验外语学校","m":592,"v":2},{"n":"广州市新侨学校（公费班）","m":724,"v":1},{"n":"广州市明珠高级中学有限公司（公费班）","m":644,"v":1},{"n":"广州市天健学校（公费班）","m":632,"v":3},{"n":"广州南方学院番禺附属中学（公费班）","m":640,"v":1},{"n":"广州市衡美高级中学有限公司（公费班）","m":607,"v":1},{"n":"广州市星执学校（公费班）","m":673,"v":2},{"n":"广州市华万高中有限公司（公费班）","m":699,"v":1},{"n":"广州市耀华学校（公费班）","m":669,"v":1},{"n":"广州市华德高级中学有限公司（公费班）","m":632,"v":2},{"n":"广州市黄广中学","m":694,"v":1},{"n":"广州市黄广中学（公费班）","m":749,"v":1},{"n":"广州市朝晖高级中学有限公司（原北培）（公费班）","m":592,"v":2},{"n":"广州市南外实验学校（公费班）","m":671,"v":1},{"n":"广州市南郡高级中学有限公司（原央美现代高级中学）（公费班）","m":614,"v":1},{"n":"广州市新亚高级中学（公费班）","m":673,"v":4},{"n":"广州市明贤实验高级中学有限公司（公费班）","m":632,"v":3},{"n":"广州市维港青藤中学（公费班）","m":601,"v":2},{"n":"广州龙涛外国语学校（公费班）","m":634,"v":2},{"n":"广州英豪学校（公费班）","m":600,"v":2},{"n":"广州市香江中学（公费班）","m":633,"v":2},{"n":"广州市黄广附属学校（公费班）","m":723,"v":1},{"n":"广州理工实验学校（公费班）","m":685,"v":1},{"n":"广州市华商外语实验高级中学有限公司（公费班）","m":672,"v":2},{"n":"广州市华汇高级中学有限公司（公费班）","m":626,"v":1},{"n":"广州市东江外语实验学校（公费班）","m":710,"v":1},{"n":"广州美术学院附中广艺中等职业技术学校有限公司（综合高中）（（绘画）公费班）","m":530,"v":1},{"n":"广州市侨光财经职业技术学校（综合高中）（（计算机网络技术）公费班）","m":555,"v":2},{"n":"广东实验中学（荔湾校区）（中外合作办学项目）（中美AP课程班）","m":555,"v":1},{"n":"广东实验中学（白云校区）（中外合作办学项目）（中英A-Level课程班）","m":466,"v":3},{"n":"广东实验中学（白云校区）（中外合作办学项目）（中英课程艺术设计班）","m":415,"v":1},{"n":"广东广雅中学（荔湾校区）（中外合作办学项目）","m":439,"v":5},{"n":"广州市执信中学（二沙岛校区）（中外合作办学项目）（AP课程）","m":471,"v":1},{"n":"广州市执信中学（二沙岛校区）（中外合作办学项目）（A-Level课程）","m":459,"v":5},{"n":"广东华侨中学（中外合作办学项目）","m":417,"v":1},{"n":"广州外国语学校（中外合作办学项目）（AP课程）","m":636,"v":2},{"n":"广州外国语学校（中外合作办学项目）（A-Level课程）","m":672,"v":2},{"n":"广州外国语学校（中外合作办学项目）（IB-DP课程）","m":502,"v":2},{"n":"广州市西关外国语学校（中外合作办学项目）","m":412,"v":1},{"n":"广州市华美英语实验学校（中外合作办学项目）","m":412,"v":1},{"n":"广州天省实验学校（中外合作办学项目）","m":458,"v":1},{"n":"广州市培英中学（鹤洞校区）（中外合作办学项目）","m":424,"v":1},{"n":"广州市实验外语学校（中外合作办学项目）（日语）","m":467,"v":1},{"n":"广州市实验外语学校（中外合作办学项目）（英语）","m":469,"v":1},{"n":"广州市番禺区象贤中学（中外合作办学项目）","m":551,"v":1},{"n":"广州市黄广中学（中外合作办学项目）","m":497,"v":1}]};
+var ALL=D.pub.map(function(x){return {n:x.n,m:x.m,v:x.v,k:"公"}}).concat(D.pv.map(function(x){return {n:x.n,m:x.m,v:x.v,k:"民"}}));
+var LAD=[712,672,632,592,552,512,492];
+function gi(s){for(var i=0;i<LAD.length;i++){if(s>=LAD[i])return i;}return 6;}
+var NAME=["第一梯度","第二梯度","第三梯度","第四梯度","第五梯度","第六梯度","最低控制线以下"];
+function go(){
+  var s=parseInt(document.getElementById('sc').value||0);
+  if(!s||s<400||s>810){alert('请输入 400–810 之间的分数');return;}
+  var g=gi(s);
+  var gb=document.getElementById('gbox'); gb.style.display='block';
+  document.getElementById('gv').textContent=s+' 分';
+  var top=LAD[g], low=(g===6?492:LAD[g+1]);
+  document.getElementById('gs').textContent=NAME[g]+'（'+(g===6?'492 分以下':'2026 年 '+top+'–'+(LAD[g]-1)+' 分区间')+'）';
+  var lad=document.getElementById('lad'); lad.innerHTML='';
+  var cols=['#12294A','#1E3A63','#2A4B7C','#38618F','#5C7FA8','#7E9BBE','#A8BBD3'];
+  for(var i=0;i<7;i++){
+    var d=document.createElement('div');
+    d.style.background=cols[i];
+    d.textContent=(i===6?'<492':LAD[i]);
+    if(i===g)d.className='on';
+    lad.appendChild(d);
+  }
+  // 分档
+  var chong=[],wen=[],bao=[];
+  ALL.forEach(function(x){
+    var d=s-x.m, gs=gi(x.m);
+    if(g>gs){bao.push(x);return;}
+    if(g<gs)return;
+    if(d>=40)bao.push(x); else if(d>=15)wen.push(x); else if(d>=0)chong.push(x);
+  });
+  chong.sort(function(a,b){return a.m-b.m}); wen.sort(function(a,b){return a.m-b.m}); bao.sort(function(a,b){return a.m-b.m});
+  var total=chong.length+wen.length+bao.length;
+  var v1=ALL.filter(function(x){return x.v===1 && x.m<=s+40}).length;
+  var res=document.getElementById('res'); res.innerHTML='';
+  res.innerHTML+='<div class="card" style="background:#fff"><div style="font-size:13.5px;line-height:1.9">全市招生校共 '+ALL.length+' 所，按你的分数匹配到 <b>'+total+'</b> 所；其中 <b>'+v1+'</b> 所是“第一志愿就录满”，填在第二志愿等于作废。<br><span style="color:#7A8494">下列只开放每档前 2 所，其余打码。</span></div></div>';
+  function sec(title,c,em,cls){
+    if(!c.length)return '';
+    var h='<div class="sec"><h3>'+title+' <em>'+c.length+' 所</em></h3>';
+    h+='<p class="hint">'+em+'</p>';
+    c.slice(0,2).forEach(function(x){
+      var tag=x.v===1?'<span class="tag t1">第一志愿即录满</span>':(x.v>=4?'<span class="tag t3">末位志愿 '+x.v+'</span>':'<span class="tag t2">末位志愿 '+x.v+'</span>');
+      h+='<div class="item"><div class="n">'+x.n+' '+tag+'</div><div class="m">2026 最低分 '+x.m+' 分 · '+(s-x.m>=0?'你高 '+(s-x.m)+' 分':'你低 '+(x.m-s)+' 分')+'</div></div>';
+    });
+    if(c.length>2){
+      h+='<div class="mkrow"><div><div style="font-size:14px;color:#12294A;font-weight:600"><span class="mk">████████████</span></div><div style="font-size:12px;color:#9AA3B2;margin-top:6px">还有 '+(c.length-2)+' 所，正式版解锁</div></div><span>🔒</span></div>';
+    }
+    h+='<div class="why">判定依据：<span class="mk">████████████████████████████</span></div></div>';
+    return h;
+  }
+  res.innerHTML+=sec('可以冲','chong'&&chong,'分数够、但志愿顺序要卡准，填错位置就等于白填', 'c');
+  res.innerHTML+=sec('比较稳',wen,'分数有余量，仍要看末位志愿序号', 'w');
+  res.innerHTML+=sec('可以保',bao,'梯度保护：你的梯度高于该校，任意志愿都有效', 'b');
+  if(!total){res.innerHTML+='<div class="card">这个分数在 2026 年没有匹配到全市招生校，正式版会按你的区开放区属校。</div>';}
+}
+document.getElementById('run').onclick=go;
+document.querySelectorAll('#ids button').forEach(function(b){b.onclick=function(){
+  document.querySelectorAll('#ids button').forEach(function(x){x.className=''});
+  b.className='on';
+  var k=b.getAttribute('data-k');
+  if(k==='wq'){document.getElementById('qu').value='天河区';}
+}});
+document.querySelectorAll('.chips button').forEach(function(b){b.onclick=function(){document.getElementById('sc').value=b.getAttribute('data-v');go();}});
+go();
+</script></body></html>
