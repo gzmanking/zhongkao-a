@@ -179,7 +179,7 @@ function sha256(bytes){
 function cat(a,b){const r=new Uint8Array(a.length+b.length);r.set(a);r.set(b,a.length);return r;}
 const NITER=20000;
 const KSALT=new Uint8Array([98,206,151,109,221,255,198,93,234,173,110,40,57,245,198,108]);
-const KEYS_JS="./keys.js";
+const KEYS_JS="./keys.js?v=2";
 let KEYS=[];
 function loadKeys(){
   return new Promise(function(res,rej){
