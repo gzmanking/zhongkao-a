@@ -113,7 +113,7 @@ footer{text-align:center;font-size:10.5px;color:#9AA6B5;padding:22px 0 8px;lette
 <div id="b5" class="hide"></div>
 
 <footer>
-  <div id="ver">B.V001#001.92648048</div>
+  <div id="ver">B.V001#001.339BE0E1</div>
   <div id="vv" style="margin-top:3px"></div>
   <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
 </footer>
@@ -412,7 +412,7 @@ function render(){
 
 <script>
 window.__CNT__={ns:"gzmanking-zk2027",key:"b-main",label:"B版正式"};
-window.__BAIDU__="";
+window.__BAIDU__="657f9aaacd4570ba9d50db0fac57ed13";
 (function(){
   function show(n){
     var el=document.getElementById("vv");
@@ -426,8 +426,7 @@ window.__BAIDU__="";
       .catch(function(){});
   }
   setTimeout(function(){
-    if(window.__CNT_SKIP__)return;
-    hit(window.__CNT__||{ns:"gzmanking-zk2027",key:"b-main"});
+    if(!window.__CNT_SKIP__)hit(window.__CNT__||{ns:"gzmanking-zk2027",key:"b-main"});
     var id=window.__BAIDU__;
     if(id){var t=document.createElement("script");t.src="https://hm.baidu.com/hm.js?"+id;t.async=true;document.head.appendChild(t);}
   },1500);
