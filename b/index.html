@@ -113,7 +113,8 @@ footer{text-align:center;font-size:10.5px;color:#9AA6B5;padding:22px 0 8px;lette
 <div id="b5" class="hide"></div>
 
 <footer>
-  <div id="ver">B.V001#001.3012AAD0</div>
+  <div id="ver">B.V001#001.92648048</div>
+  <div id="vv" style="margin-top:3px"></div>
   <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
 </footer>
 </div>
@@ -408,5 +409,30 @@ function render(){
   render();
 })();
 </script>
+
+<script>
+window.__CNT__={ns:"gzmanking-zk2027",key:"b-main",label:"B版正式"};
+window.__BAIDU__="";
+(function(){
+  function show(n){
+    var el=document.getElementById("vv");
+    if(el&&n>0)el.textContent="访问统计：累计 "+n+" 次";
+  }
+  function hit(cfg){
+    var arm=new AbortController(); setTimeout(function(){arm.abort()},6000);
+    fetch("https://abacus.jasoncameron.dev/hit/"+cfg.ns+"/"+cfg.key,{signal:arm.signal})
+      .then(function(r){return r.json()})
+      .then(function(d){show(d.value)})
+      .catch(function(){});
+  }
+  setTimeout(function(){
+    if(window.__CNT_SKIP__)return;
+    hit(window.__CNT__||{ns:"gzmanking-zk2027",key:"b-main"});
+    var id=window.__BAIDU__;
+    if(id){var t=document.createElement("script");t.src="https://hm.baidu.com/hm.js?"+id;t.async=true;document.head.appendChild(t);}
+  },1500);
+})();
+</script>
+
 </body>
 </html>
