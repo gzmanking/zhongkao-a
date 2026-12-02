@@ -639,15 +639,15 @@ function buildTab3(x){
 
 var HN2HS={};(function(){for(var z=0;z<HS2HN.length;z++)HN2HS[HS2HN[z]]=z;})();
 function vstat(nm0,hni){
-  var hs=HN2HS[hni]; if(hs===undefined)return null;
+  var hs=(hni>=0&&hni<HS.length&&typeof hni==='number')?HS2HN[hni]:hni; if(hs===undefined)return null;
   var arr=B3[nm0]||[];
   for(var t=0;t<arr.length;t++){
     if(arr[t][0]!==hs)continue;
     var r=arr[t],v=[],l=[];
     for(var y=0;y<3;y++){var L=r[1+y*2],V=r[2+y*2];if(L){l.push(L);v.push(V||1);}}
-    if(!v.length)return null;
+    if(!v.length||!r[1])return null;
     var c1=0,i;for(i=0;i<v.length;i++)if(v[i]===1)c1++;
-    return {n:v.length,c1:c1,vmax:Math.max.apply(null,v),lo:l[0],los:l};
+    return {n:v.length,c1:c1,vmax:Math.max.apply(null,v),lo:r[1],los:l};
   }
   return null;
 }
@@ -748,15 +748,20 @@ function pfOf(SCORE){
 }
 function best3(x,SCORE,N){
   var pool=poolOf(x),pf=pfOf(SCORE);
-  var A=pool.filter(function(r){return r.cls==='only1'&&r.lo<=SCORE+12;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,14);
-  var B=pool.filter(function(r){return r.vmax>=2&&r.lo<=SCORE+4;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,14);
-  var C=pool.filter(function(r){return r.cls==='upto3'&&r.lo<=SCORE;}).sort(function(a,b){return a.lo-b.lo;}).slice(0,14);
-  if(!C.length)C=pool.filter(function(r){return r.lo<=SCORE-8;}).sort(function(a,b){return a.lo-b.lo;}).slice(0,14);
-  if(!A.length)A=pool.filter(function(r){return r.lo<=SCORE;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,12);
-  if(!B.length)B=pool.filter(function(r){return r.lo<=SCORE;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,10);
+  var s1=pool.filter(function(r){return r.lo<=SCORE+6;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,14);
+  if(!s1.length)s1=pool.filter(function(r){return r.lo<=SCORE+12;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,14);
+  var s2=pool.filter(function(r){return r.vmax>=2&&r.lo<=SCORE+4;}).sort(function(a,b){return b.lo-a.lo;}).slice(0,14);
+  var s3=pool.filter(function(r){return r.vmax>=3&&r.lo<=SCORE;}).sort(function(a,b){return a.lo-b.lo;}).slice(0,14);
+  if(!s2.length)s2=s3.slice();
+  if(!s3.length){
+    var cand=s1.slice(),extra=pool.filter(function(r){return r.lo<=SCORE+12 && r.lo>SCORE+6;}).sort(function(a,b){return a.lo-b.lo;});
+    for(var e=0;e<extra.length&&cand.length<3;e++)cand.push(extra[e]);
+    var cds=cand.slice(0,3).map(function(r){var p=pf(r,1);return {a:r,b:null,c:null,p:p,p1:p,p2:0,p3:0,onlyfirst:true};}).sort(function(a,b){return b.p-a.p;});
+    return {pool:pool,list:cds,total:cds.length,A:s1,B:s2,C:[],onlyfirst:true};
+  }
   var out=[],i,j,k,r1,r2,r3,p1,p2,p3,pr;
-  for(i=0;i<A.length;i++)for(j=0;j<B.length;j++)for(k=0;k<C.length;k++){
-    r1=A[i];r2=B[j];r3=C[k];
+  for(i=0;i<s1.length;i++)for(j=0;j<s2.length;j++)for(k=0;k<s3.length;k++){
+    r1=s1[i];r2=s2[j];r3=s3[k];
     if(r1.n===r2.n||r2.n===r3.n||r1.n===r3.n)continue;
     p1=pf(r1,1);p2=pf(r2,2);p3=pf(r3,3);
     pr=1-(1-p1)*(1-p2)*(1-p3);
@@ -766,7 +771,7 @@ function best3(x,SCORE,N){
   var pick=[],seenA={},t,i2;
   for(i2=0;i2<out.length&&pick.length<(N||3);i2++){t=out[i2];if(seenA[t.a.n])continue;seenA[t.a.n]=1;pick.push(t);}
   for(i2=0;i2<out.length&&pick.length<(N||3);i2++){if(pick.indexOf(out[i2])<0)pick.push(out[i2]);}
-  return {pool:pool,list:pick,total:out.length,A:A,B:B,C:C};
+  return {pool:pool,list:pick,total:out.length,A:s1,B:s2,C:s3};
 }
 function pct(v){var q=Math.min(0.99,v);return (q>=0.985?'≈99%':Math.round(q*100)+'%');}
 function renderBest3(x,SCORE){
@@ -803,7 +808,10 @@ function renderBest3(x,SCORE){
     var t=r.list[i];
     h2+='<div style="border-top:1px solid #E6EBF1;padding:9px 0 4px;">'
       +'<div style="font-size:12px;font-weight:700;color:'+(i===0?'#2C6E49':'#12294A')+';margin-bottom:5px;">第 '+(i+1)+' 套 · 三志愿至少中一个的把握 '+pct(t.p)+'</div>';
-    h2+=rowLine(t.a,'第 1 位',t.p1,SCORE)+rowLine(t.b,'第 2 位',t.p2,SCORE)+rowLine(t.c,'第 3 位',t.p3,SCORE);
+    h2+=rowLine(t.a,'第 1 位',t.p1,SCORE);
+    if(t.b)h2+=rowLine(t.b,'第 2 位',t.p2,SCORE);
+    if(t.c)h2+=rowLine(t.c,'第 3 位',t.p3,SCORE);
+    if(t.onlyfirst)h2+='<div style="font-size:11px;color:#8A5A10;background:#FFF8EA;border-radius:7px;padding:5px 8px;margin:3px 0 2px;">你校没有能到第 3 志愿的校，只有第 1 位有效，2、3 位留空。</div>';
     if(i>0&&r.list[0].a.n!==t.a.n){
       h2+='<div style="font-size:11px;color:#8A5A10;background:#FFF8EA;border-radius:7px;padding:5px 8px;margin:3px 0 2px;">'
         +'相对第 1 套：把第 1 位从「'+esc(r.list[0].a.n)+'」换成「'+esc(t.a.n)+'」，'+(t.p>r.list[0].p?'整体把握反而更高':'整体把握低 '+pct(r.list[0].p-t.p))+'。</div>';
@@ -937,78 +945,78 @@ function buildTab6(x){
   if(!SCORE){h+='<div class="warn">先在上面填预估分数，系统才能出方案。</div>';$('b6').innerHTML=h;return;}
   if(!list.length){h+='<div class="warn">这所初中没有 2026 年的名额分配录取记录，无法生成方案。名额表仍然完整可查。</div>';$('b6').innerHTML=h;return;}
 
-  const ok=list.filter(function(r){return r.lo<=SCORE;});
-  const near=list.filter(function(r){return r.lo>SCORE&&r.lo-SCORE<=20;}).sort(function(a,b){return a.lo-b.lo;});
-  if(!ok.length){
-    $('b6').innerHTML=h+'<div class="warn">'+SCORE+' 分在这所初中，2026 年一所都没够到。最接近的是 '+esc(near[0].n)+'（差 '+(near[0].lo-SCORE)+' 分）。建议三个志愿全放「差 10 分内」的校博一次，或把重心放到第三批次。</div>';
-    return;
+  var pooln=list.length, cr=compRatio(x), prof=rlev(nm);
+  h+='<div class="card" style="margin-top:0;background:#F7F9FD;">'
+   +'<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:7px;">底盘：你校这个池子有多大</div>'
+   +'<div style="font-size:12px;line-height:1.9;color:#33475F;">'
+   +'<b>'+x[3]+'</b> 名符合名额分配资格 · <b>'+x[6]+'</b> 个名额 · <b>'+(x[7]||[]).length+'</b> 所高中给名额，其中 <b>'+pooln+'</b> 所 2026 有录取线'
+   +(cr>0?' · 平均 <b>'+cr.toFixed(1)+'</b> 人抢 1 个名额':'')+'</div>';
+  if(prof){var dv=prof.d;
+    h+='<div style="font-size:11.5px;color:var(--ink2);margin-top:6px;line-height:1.8;">校际水位 <b style="color:'+(dv>=4?'#B03A2E':(dv<=-4?'#2C6E49':'#3E5B82'))+'">'+(dv>0?'+':'')+dv+' 分</b>：你校在这些高中名额分配里的录取线，平均比全市同校中位'+(dv>0?'高':'低')+' '+Math.abs(dv)+' 分。</div>';
   }
-
-  function mOf(r){
-    const d=SCORE-r.lo;
-    const base = 60 + d*0.9;
-    let adj=0;
-    if(r.vil===1)adj-=4;
-    if(r.vil===3)adj+=3;
-    let m=base+adj;
-    m=Math.round(base+adj);
-    if(m>95)m=95; if(m<45)m=45;
-    r.mDetail='算式：分差 '+Math.round(SCORE-r.lo)+' → 基准 '+Math.round(base)+'；末位志愿第 '+r.vil+' → '+(adj>=0?'+'+adj:adj)+'；合计 '+m+'%';
-    return m;
-  }
-  ok.forEach(function(r){r.m=mOf(r);});
-
-  const byLo=ok.slice().sort(function(a,b){return b.lo-a.lo;});
-  const p1=byLo[0];
-  let p2=null;
-  const want2=p1.lo-10;
-  for(let i=1;i<byLo.length;i++){if(byLo[i].lo<=want2&&byLo[i].vil>=2){p2=byLo[i];break;}}
-  if(!p2){for(let i=1;i<byLo.length;i++){if(byLo[i].vil>=2){p2=byLo[i];break;}}}
-  if(!p2&&byLo[1])p2=byLo[1];
-  let p3=null;
-  const rest=byLo.filter(function(r){return r!==p1&&r!==p2;}).slice().sort(function(a,b){return a.lo-b.lo;});
-  if(rest.length)p3=rest.filter(function(r){return r.vil>=2;})[0]||rest[0];
-  const slots=[{k:'冲',r:p1},{k:'稳',r:p2},{k:'保',r:p3}].filter(function(s){return s.r;});
-  let shortTip='';
-  if(slots.length<3&&near.length){shortTip='<div style="font-size:12px;line-height:1.85;color:#7A3E00;background:#FFF8EC;border-left:3px solid #D79A2B;padding:9px 11px;border-radius:6px;margin:4px 0 12px;">它只够得着 '+ok.length+' 所，另 '+(3-ok.length)+' 个志愿可以放差 10 分内的 '+near.slice(0,3-ok.length).map(function(r){return '「'+esc(r.n)+'」差 '+Math.round(r.lo-SCORE);}).join('、')+' 博一次，或者两个志愿留空——空着不扣分，乱填才会掉到更差的校。</div>';}
-  else if(slots.length<3){shortTip='<div style="font-size:12px;line-height:1.85;color:#7A3E00;background:#FFF8EC;border-left:3px solid #D79A2B;padding:9px 11px;border-radius:6px;margin:4px 0 12px;">它只够得着 '+ok.length+' 所。剩下 '+(3-ok.length)+' 个志愿建议留空，不要硬填，乱填反而会掉到更差的校。</div>';}
-
-  let three=0,two=0;
-  list.forEach(function(r){if(r.lo25>0&&r.lo24>0)three++; else if(r.lo25>0||r.lo24>0)two++;});
-
-  h+='<div style="font-size:12px;color:var(--ink2);margin-bottom:11px;">'+SCORE+' 分 · 这所初中有 '+ok.length+' 所够得着 · 系统按「能上的最高层次先冲、位置可行的承接、低线兜底」排三个志愿</div>';
-
-  slots.forEach(function(s,i){
-    const r=s.r;
-    const col= r.vil===1?'#C0392B':(r.vil===3?'#2C6E49':'#12294A');
-    h+='<div class="rec'+(i===0?' t1':'')+'"><div class="r1"><div class="rn">第 '+(i+1)+' 志愿　<span style="font-size:10px;color:'+col+';border:1px solid '+col+';border-radius:4px;padding:0 4px;">'+s.k+'</span>　<span class="clk" onclick="openSchool(\''+esc(r.n).replace(/'/g,'')+'\')">'+esc(r.n)+'</span></div><div class="rs">'+r.m+'%</div></div>';
-    h+='<div style="font-size:10.5px;color:#8A8F98;margin:2px 0 0;">'+(r.mDetail||'')+'</div>';
-    h+='<div class="tk" style="margin:6px 0 8px;"><i style="width:'+r.m+'%;background:'+col+';"></i></div>';
-    h+='<div style="font-size:11.5px;color:var(--ink2);line-height:1.7;">· 2026 校内线 '+r.lo+'，你高 '+Math.round(SCORE-r.lo)+' 分<br>'
-      +'· 末位志愿：'+(r.vil===1?'第 1 志愿就录满，必须在这一个位置才拿得到':(r.vil===3?'到第 3 志愿才录满，第 2、3 位都还有位置':'第 2 志愿录满，放第 2 位仍然有效'))+'<br>'
-      +'· 三年线：'+(r.lo24>0?('2024 '+r.lo24):'2024 无记录')+' ／ '+(r.lo25>0?('2025 '+r.lo25):'2025 无记录')+' ／ 2026 '+r.lo+'<br>'
-      +'<span style="color:#8A8F98;font-size:11px;">· 跨年原始分不能直接比较（每年试题难度不同），只作同一所学校的历史记录看</span></div></div>';
-  });
-
-  h+=shortTip;
-  h+='<div class="sec"><b>为什么这样排</b><span>逐位说明</span></div><div class="plan">';
-  h+='<div class="p"><em>第 1 位（冲）</em> '+esc(p1.n)+'。'+p1.lo+' 分是这 '+ok.length+' 所里你能上的最高一层，再往上就够不到了；'+(p1.vil===1?'而且它 1 志愿就录满，放第 2 位等于自己放弃。':'它到第 '+p1.vil+' 志愿才录满，第 1 位报它一定会录，不算浪费。')+'</div>';
-  if(p2&&p3)h+='<div class="p"><em>第 2 位（稳）</em> '+esc(p2.n)+'。'+(p2.vil>=2?('它第 '+p2.vil+' 志愿才录满，第 2 位报它位置还在，是第 1 位失手后的第一个落点。'):'⚠ 它 1 志愿就录满，第 2 位拿不到——这所别放这里，除非把第 1 位让给它。')+'</div>';
-  if(p3)h+='<div class="p"><em>第 3 位（保）</em> '+esc(p3.n)+'。'+p3.lo+' 分是这组里最低的线，你高 '+Math.round(SCORE-p3.lo)+' 分，用来保证三个志愿不全军覆没。'+(p3.vil===1?'⚠ 但它是 1 志愿录满，压在第 3 位依然拿不到，真正保底要选 3 志愿才录满的校。':'')+'</div>';
   h+='</div>';
 
-  if(!p3)h+='<div class="plan"><div class="p"><em>提醒</em> 只够 '+ok.length+' 所，别硬凑三个。第二批次是全有全无的，多填一个不该填的，反而可能被它先录走。</div></div>';
-  h+='<div class="sec"><b>整体判断</b><span>全部数据</span></div>';
-  h+='<div style="font-size:12.5px;line-height:1.9;color:var(--ink);">';
-  h+='① 你在 '+esc(nm)+' 的名额池是 '+x[6]+' 个（省市属 '+x[4]+'、区属 '+x[5]+'），校内符合资格 '+x[3]+' 人，平均 '+(Math.round(x[3]/x[6]*10)/10)+' 人抢 1 个名额——这是校内竞争的底盘。<br>';
-  h+='② 2026 年这所初中 '+list.length+' 所高中留下了录取记录，'+SCORE+' 分够得着 '+ok.length+' 所；最高的线是 '+p1.lo+'（'+esc(p1.n)+'）'+(p3?'，最低的是 '+p3.lo+'（'+esc(p3.n)+'）':'——只够得着 '+ok.length+' 所，第 2、3 志愿没有可承接的校')+'。<br>';
-  const n25=list.filter(function(r){return r.lo25>0;}).length, n24=list.filter(function(r){return r.lo24>0;}).length;
-  h+='③ 三年记录：2026 有 '+list.length+' 所、2025 有 '+n25+' 所、2024 有 '+n24+' 所（三年送生校按官方初中代码对齐，个别校当年改制作废的已注明）。三年都留下的校（'+three+' 所），看它是不是连续两年录到高位——连续录高位的，第三年一般不会突然掉。<br>';
-  if(near.length)h+='④ 差 20 分内还有 '+near.length+' 所（'+near.slice(0,3).map(function(r){return esc(r.n)+' 差 '+Math.round(r.lo-SCORE);}).join('、')+'）。这些只适合当「冲」的备选，不要占第 2、3 位。<br>';
-  h+='⑤ 名额分配是校内竞争：对手是本校同年级符合资格的同学，不是全市。三个志愿排得好不好，比多考 5 分更影响结果。';
-  h+='</div>';
-  h+='<div style="font-size:11px;color:#8A8F98;margin-top:10px;">百分比＝按「分差 + 末位志愿位置」算出的把握度评分，用于横向比较三个志愿谁更稳，不是录取概率，也不构成承诺。</div>';
+  var pool=poolOf(x);
+  var r=best3(x,SCORE,3);
+  if(!r.list.length){
+    var near=pool.slice().sort(function(a,b){return a.lo-b.lo;}).slice(0,3),nh='';
+    if(near.length){
+      nh='<div class="warn" style="margin-top:10px;">'+SCORE+' 分在你校这个盘里拿不到任何一个位置。2026 最低的校内线是 <b>'+near[0].lo+' 分</b>（'+esc(near[0].n)+'），比你高 <b>'+(near[0].lo-SCORE)+' 分</b>。</div>';
+      nh+='<div class="card" style="margin-top:8px;background:#fff;"><div style="font-size:12px;color:#33475F;line-height:1.9;">离你最近的三个：<br>';
+      for(var q0=0;q0<near.length;q0++){nh+='· '+esc(near[q0].n)+' · 校内线 '+near[q0].lo+'（差 '+(near[q0].lo-SCORE)+' 分）· 名额 '+near[q0].q+' 个<br>';}
+      nh+='</div></div>';
+      nh+='<div class="info" style="margin-top:10px;">名额分配是校内竞争，分数线是「你校录到的最低分」。差 20 分以内可以赌今年报考冷热；差 20 分以上，这里基本没有可填的位置，重心应放到第三批次 6 个志愿上。</div>';
+    }else{
+      nh='<div class="warn" style="margin-top:10px;">这所初中在 2026 名额分配里没有可用的录取线记录，无法给出方案。名额表仍然完整可查。</div>';
+    }
+    h+=nh;
+    $('b6').innerHTML=h;return;
+  }
 
+  function sty(t){var d=t.a.lo-SCORE;return d>=8?'冲顶型':(d>=-4?'均衡型':'求稳型');}
+  function pr(r0,pos,p){
+    var d=SCORE-r0.lo;
+    var rel=d>=0?'高 '+d+' 分':'差 '+(-d)+' 分';
+    var tag=r0.cls==='only1'?'只认第 1 位':(r0.cls==='upto3'?'可到第 3 位':'可到第 2 位');
+    return '<div class="pe"><b>'+pos+'</b> <span class="clk" onclick="openSchool(\''+esc(r0.n).replace(/'/g,'')+'\')">'+esc(r0.n)+'</span>'
+      +'<span class="r">线 '+r0.lo+' · '+rel+' · '+tag+'</span>'
+      +'<div style="font-size:11px;color:#8A8F98;margin-top:1px;">名额 '+r0.q+' · 这一位把握 <b class="rs">'+pct(p)+'</b></div></div>';
+  }
+
+  if(r.onlyfirst){
+    var n1=pool.filter(function(r){return r.cls==='only1';}).length,n2=pool.length-n1;
+    h+='<div class="warn" style="margin-top:10px;">你校有名额的 '+(x[7]||[]).length+' 所高中里（2026 有录取线 '+pool.length+' 所），没有一所能撑到第 3 志愿：<b>'+n1+' 所只认第 1 位</b>'+(n2>0?'，'+n2+' 所最多撑到第 2 位':'')+'。这种盘子三志愿里<b>只有第 1 位真正有用</b>，第 3 位填了也不触发，留空不扣分。</div>';
+    h+='<div class="sec"><b>第 1 位押谁：'+r.list.length+' 个候选</b><span>按把握排序</span></div>';
+    for(var q=0;q<r.list.length;q++){var tq=r.list[q];
+      h+='<div class="plan"><h4>候选 '+(q+1)+' · '+sty(tq)+'<span>押中把握 <b class="rs">'+pct(tq.p)+'</b></span></h4>'+pr(tq.a,'第 1 位',tq.p1)+'</div>';
+    }
+    h+='<div class="info" style="margin-top:10px;">名额分配看的是「该高中在你校录到第几志愿」。第 1 志愿就录满的高中，你放到第 2、3 位时它已经没名额，填了也不触发。三个候选的差别只在第 1 位押哪一所。</div>';
+    h+='<div style="font-size:11px;color:#8A8F98;line-height:1.75;margin-top:10px;">候选按「历史校内线 + 名额数」折算的把握排序，不含今年报考热度，不是录取概率，也不构成承诺。名额分配是校内竞争。</div>';
+    $('b6').innerHTML=h;return;
+  }
+
+  h+='<div class="sec"><b>穷举出的 '+r.list.length+' 套</b><span>'+r.total+' 种可用组合里按“三志愿至少中一个”排序</span></div>';
+  for(var i=0;i<r.list.length;i++){
+    var t=r.list[i];
+    h+='<div class="plan"><h4>第 '+(i+1)+' 套 · '+sty(t)+'<span>至少中一个 <b class="rs">'+pct(t.p)+'</b></span></h4>'
+      +pr(t.a,'第 1 位',t.p1)+pr(t.b,'第 2 位',t.p2)+pr(t.c,'第 3 位',t.p3)+'</div>';
+  }
+
+  h+='<div class="sec"><b>为什么是这 '+r.list.length+' 套</b><span>换一位的代价</span></div><div class="plan" id="why3">';
+  var t0=r.list[0];
+  h+='<div class="p"><em>第 1 套</em> 第 1 位压「'+esc(t0.a.n)+'」：'+t0.a.lo+' 分的校内线，你'+(SCORE>=t0.a.lo?'高 '+(SCORE-t0.a.lo)+' 分':'差 '+(t0.a.lo-SCORE)+' 分')+'，它在第 '+t0.a.vmax+' 位内都认；这套的三志愿整体把握 '+pct(t0.p)+'。</div>';
+  for(var k=1;k<r.list.length;k++){
+    var tk=r.list[k];
+    var cmp=(tk.p>t0.p+0.01?'比第 1 套更高 '+pct(tk.p):(tk.p<t0.p-0.01?'比第 1 套低 '+pct(t0.p-tk.p):'与第 1 套持平'));
+    h+='<div class="p"><em>第 '+(k+1)+' 套</em> 把第 1 位换成「'+esc(tk.a.n)+'」（'+tk.a.lo+' 分），整体把握 '+cmp+'。用法是：'+(tk.a.cls==='only1'?'押它必须放第 1 位，第 2 位拿不到':'它在你校认到第 '+tk.a.vmax+' 位，放第 1 位不算浪费')+'。</div>';
+  }
+  h+='</div>';
+
+  var usedN={};r.list.forEach(function(t){[t.a,t.b,t.c].forEach(function(z){if(z)usedN[z.n]=1;});});
+  var near=list.filter(function(q){return q.lo>SCORE&&q.lo-SCORE<=20&&!usedN[q.n];}).sort(function(a,b){return a.lo-b.lo;});
+  if(near.length)h+='<div class="info" style="margin-top:10px;">差 20 分内还有 '+near.length+' 所（'+near.slice(0,3).map(function(q){return esc(q.n)+' 差 '+Math.round(q.lo-SCORE);}).join('、')+'）。这些只适合当「冲」的备选，不要占第 2、3 位。</div>';
+
+  h+='<div style="font-size:11px;color:#8A8F98;line-height:1.75;margin-top:10px;">每套按「2026 校内线 + 该校在你校认第几位 + 名额数」穷举排序，三志愿按独立近似相加；不含今年报考热度（无人能事先知道），不是录取概率，也不构成承诺。名额分配是校内竞争，对手是本校同年级符合资格的同学。</div>';
   $('b6').innerHTML=h;
 }
 
