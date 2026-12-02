@@ -113,7 +113,7 @@ footer{text-align:center;font-size:10.5px;color:#9AA6B5;padding:22px 0 8px;lette
 <div id="b5" class="hide"></div>
 
 <footer>
-  <div id="ver">D.B001#001.DEMO</div>
+  <div id="ver">D.B002#002.DEMO</div>
   <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
 </footer>
 </div>
@@ -409,39 +409,43 @@ function render(){
 })();
 </script>
 
-<div style="position:sticky;top:0;z-index:99;background:#0E2A47;color:#fff;font-size:12px;padding:8px 12px;text-align:center;letter-spacing:.5px">试用版 · 关键分数与位次已遮蔽 · 完整数据见正式版</div>
+<div style="position:sticky;top:0;z-index:99;background:#0E2A47;color:#fff;font-size:12px;padding:8px 22px;text-align:center;letter-spacing:.5px">
+试用版 · 录取分数与末位志愿为官方公开数据，完整保留；把握度与第二套编排见正式版
+</div>
 
 <script>
 (function(){
-  function scrubNode(t){
+  function maskPct(t){
     var s=t.nodeValue; if(!s) return;
-    // 分数（3位独立数字）、位次（千分位）
-    s=s.replace(/\d{1,2}(,\d{3})+/g,'🔒');
-    s=s.replace(/(^|[^0-9.])\d{3}(?=$|[^0-9])/g,'$1🔒');
-    // 百分比
-    s=s.replace(/\d+\s?%/g,'🔒%');
-    // 末位志愿与位次序号
-    s=s.replace(/末位志愿\s?[1-6]/g,'末位志愿 🔒');
-    s=s.replace(/第\s?[1-6]\s?志愿才录满/g,'第 🔒 志愿才录满');
-    s=s.replace(/第\s?[1-6]\s?志愿就录满/g,'第 🔒 志愿就录满');
-    s=s.replace(/放第\s?[1-6]\s?位/g,'放第 🔒 位');
-    // 计划数与差分数
-    s=s.replace(/计划\s?\d+/g,'计划 🔒');
-    s=s.replace(/差\s?\d+\s?分/g,'差 🔒 分');
-    s=s.replace(/你高\s?\d+\s?分/g,'你高 🔒 分');
-    s=s.replace(/最低\s?\d{3}/g,'最低 🔒');
-    // 年份序列（三年线）
-    s=s.replace(/(2\d{3})\s?\//g,'🔒 /');
+    s=s.replace(/把握约\s?\d+%/g,'把握度 见正式版');
     t.nodeValue=s;
   }
-  function scrub(){
+  function run(){
+    // 1. 只遮把握度百分比
     var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
     while(n=w.nextNode()) list.push(n);
-    for(var i=0;i<list.length;i++){ try{scrubNode(list[i]);}catch(e){} }
+    for(var i=0;i<list.length;i++){ try{maskPct(list[i]);}catch(e){} }
+
+    // 2. 隐藏第二套编排（乙方案）
+    var plans=document.querySelectorAll('.plan');
+    if(plans.length>1){ plans[1].style.display='none'; }
+
+    // 3. 六志愿诊断：第 3 格以后整块打码
+    var boxes=document.querySelectorAll('#r3 .vbox');
+    for(var k=2;k<boxes.length;k++){
+      var b=boxes[k];
+      if(b.getAttribute('data-demo')) continue;
+      b.setAttribute('data-demo','1');
+      var vt=b.querySelector('.vt'); var label=vt?vt.textContent:'';
+      b.innerHTML='<div style="height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px">'
+        +'<span style="font-size:12px;color:#5A6B7D">'+label+'</span>'
+        +'<span style="font-size:12px;color:#93a1b2;letter-spacing:.5px">判定与把握度 · 正式版可见</span></div>';
+    }
   }
-  if(document.readyState!=='loading') scrub(); else document.addEventListener('DOMContentLoaded',scrub);
-  var t=setInterval(scrub,500);
-  setTimeout(function(){clearInterval(t)},15000);
+  if(document.readyState!=='loading') run(); else document.addEventListener('DOMContentLoaded',run);
+  var t=setInterval(run,400);
+  setTimeout(function(){clearInterval(t)},20000);
+  document.addEventListener('click',function(){setTimeout(run,300)},true);
 })();
 </script>
 
