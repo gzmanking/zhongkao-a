@@ -114,6 +114,7 @@ footer{text-align:center;font-size:10.5px;color:#9AA6B5;padding:22px 0 8px;lette
 
 <footer>
   <div id="ver">D.B002#002.DEMO</div>
+  <div id="vv" style="margin-top:3px"></div>
   <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
 </footer>
 </div>
@@ -409,12 +410,44 @@ function render(){
 })();
 </script>
 
+<script>
+window.__CNT__={ns:"gzmanking-zk2027",key:"b-main",label:"B版正式"};
+window.__BAIDU__="";
+(function(){
+  function show(n){
+    var el=document.getElementById("vv");
+    if(el&&n>0)el.textContent="访问统计：累计 "+n+" 次";
+  }
+  function hit(cfg){
+    var arm=new AbortController(); setTimeout(function(){arm.abort()},6000);
+    fetch("https://abacus.jasoncameron.dev/hit/"+cfg.ns+"/"+cfg.key,{signal:arm.signal})
+      .then(function(r){return r.json()})
+      .then(function(d){show(d.value)})
+      .catch(function(){});
+  }
+  setTimeout(function(){
+    if(window.__CNT_SKIP__)return;
+    hit(window.__CNT__||{ns:"gzmanking-zk2027",key:"b-main"});
+    var id=window.__BAIDU__;
+    if(id){var t=document.createElement("script");t.src="https://hm.baidu.com/hm.js?"+id;t.async=true;document.head.appendChild(t);}
+  },1500);
+})();
+</script>
+
+
 <div style="position:sticky;top:0;z-index:99;background:#0E2A47;color:#fff;font-size:12px;padding:8px 22px;text-align:center;letter-spacing:.5px">
 试用版 · 录取分数与末位志愿为官方公开数据，完整保留；把握度与第二套编排见正式版
 </div>
 
 <script>
+window.__CNT_SKIP__=true;
 (function(){
+  function show(n){var el=document.getElementById("vv");if(el&&n>0)el.textContent="试用版访问：累计 "+n+" 次";}
+  setTimeout(function(){
+    var arm=new AbortController(); setTimeout(function(){arm.abort()},6000);
+    fetch("https://abacus.jasoncameron.dev/hit/gzmanking-zk2027/b-demo",{signal:arm.signal})
+      .then(function(r){return r.json()}).then(function(d){show(d.value)}).catch(function(){});
+  },1600);
   function maskPct(t){
     var s=t.nodeValue; if(!s) return;
     s=s.replace(/把握约\s?\d+%/g,'把握度 见正式版');
