@@ -928,6 +928,20 @@ window.__BAIDU__="657f9aaacd4570ba9d50db0fac57ed13";
     var plans=document.querySelectorAll('.plan');
     if(plans.length>1){ plans[1].style.display='none'; }
 
+    // 4. 编排页：第 1、2 志愿涂黑（与 A 版同一口径）
+    var pes=document.querySelectorAll('#b4 .plan .pe');
+    for(var q=0;q<pes.length;q++){
+      var e=pes[q]; if(e.getAttribute('data-mask'))continue;
+      var bb=e.querySelector('b'); var tt=bb?bb.textContent.trim():'';
+      if(tt!=='第 1'&&tt!=='第 2')continue;
+      e.setAttribute('data-mask','1');
+      e.style.display='block';
+      e.innerHTML='<b>'+tt+'</b><div style="background:#1D2733;border-radius:6px;color:#fff;font-size:11px;'
+        +'line-height:40px;text-align:center;letter-spacing:.9px;margin:4px 0 2px;'
+        +'background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,transparent 8px 16px)">'
+        +'🔒 正式版解锁 · 这一位放哪所</div>';
+    }
+
     // 3. 六志愿诊断：第 3 格以后整块打码
     var boxes=document.querySelectorAll('#r3 .vbox');
     for(var k=2;k<boxes.length;k++){
