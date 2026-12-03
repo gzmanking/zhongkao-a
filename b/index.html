@@ -123,7 +123,7 @@ footer{text-align:center;font-size:10.5px;color:#9AA6B5;padding:22px 0 8px;lette
 <div id="b5" class="hide"></div>
 
 <footer>
-  <div id="ver">B.V002#002.FFE54055</div>
+  <div id="ver">B.V003#003.1B2CC1DE</div>
   <div id="vv" style="margin-top:3px"></div>
   <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
 </footer>
@@ -278,15 +278,25 @@ function pool(){
   return out;
 }
 function phi(z){return 1/(1+Math.exp(-1.702*z))}
-function prob(x,score){ if(!x||!x.sd)return 0; return phi((score-Math.max(x.lo,x.mu))/x.sd) }
+function prob(x,score){ if(!x)return 0; const c=x.pred?x.pred:(x.mu||x.lo); const w=x.sd||10; return phi((score-c)/w) }
 function judge(x,score,pos){
   if(!x)return {k:"na",t:"这一格没填",p:0};
   const p=prob(x,score);
   if(pos>x.vil&&x.g===grade(score))return {k:"dead",t:"同梯度，它第 "+x.vil+" 志愿就录满；你放第 "+pos+" 位，轮不到",p:0};
-  if(score<x.lo)return {k:"low",t:"分数不够：该校最低 "+x.lo+"，你差 "+(x.lo-score)+" 分",p:p};
+  const pv=x.pred?Math.round(x.pred):x.lo, hw=(x.disp&&x.disp<60)?Math.round(x.disp/2):0;
+  const line=hw>0?(pv-hw):x.lo;
+  if(score<line){
+    let t="按 2027 推算 "+pv+(hw>0?'±'+hw:'')+"，差 "+(line-score)+" 分";
+    if(x.lo>score)t+="（2026 实际线 "+x.lo+"）";
+    return {k:"low",t:t,p:p};
+  }
   const gy=grade(score), gs=x.g;
   if(gy<gs)return {k:"safe",t:"你在第 "+gy+" 梯度、它第 "+gs+" 梯度：放第几志愿都会录",p:p};
-  if(pos<=x.vil)return {k:"ok",t:"同梯度，它到第 "+x.vil+" 志愿才录满；你放第 "+pos+" 位，位置还在",p:p};
+  if(pos<=x.vil){
+    let t="同梯度，它到第 "+x.vil+" 志愿才录满；你放第 "+pos+" 位，位置还在";
+    if(hw>0&&score<pv)t+="。不过按推算你还差 "+(pv-score)+" 分，是贴在下沿";
+    return {k:"ok",t:t,p:p};
+  }
   return {k:"dead",t:"同梯度，它第 "+x.vil+" 志愿就录满；你放第 "+pos+" 位，轮不到",p:0};
 }
 
@@ -295,7 +305,7 @@ function gname(g){return g<=6?("第 "+g+" 梯度"):"线下"}
 function render1(){
   const r=rankOf(SCORE), g=grade(SCORE);
   const all=pool();
-  const okc=all.filter(function(x){return x.lo<=SCORE}).length;
+  const okc=all.filter(function(x){return pLow(x)<=SCORE}).length;
   const safe=all.filter(function(x){return SCORE>=x.lo&&grade(SCORE)<x.g}).length;
   let h='<div class="card"><div class="title"><i>2</i>你在第几梯队</div>';
   if(!SCORE){h+='<div class="warn">先在上面填一个预估分（400–800）。</div>';$("b1").innerHTML=h+'</div>';return;}
@@ -323,12 +333,12 @@ function render2(){
   const all=pool();
   let h='<div class="card"><div class="title"><i>2</i>可报清单 · 按梯度分组</div>';
   if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$("b2").innerHTML=h+'</div>';return;}
-  h+='<div class="small" style="margin-bottom:8px">按你的身份过滤后共 <b>'+all.length+'</b> 所。数字是 2026 最低分；灰标"外区计划"的，是区属校留给外区的名额。</div>';
+  h+='<div class="small" style="margin-bottom:8px">按你的身份过滤后共 <b>'+all.length+'</b> 所。大字是 2026 实际最低分，下面小字是 2027 推算值（按三年走势算出的参考线，不是官方线）；灰标"外区计划"的，是区属校留给外区的名额。</div>';
   const byG={};
   all.forEach(function(x){(byG[x.g]=byG[x.g]||[]).push(x);});
   for(let g=1;g<=7;g++){
     if(!byG[g])continue;
-    const arr=byG[g].sort(function(a,b){return b.lo-a.lo});
+    const arr=byG[g].sort(function(a,b){return (b.pred||b.lo)-(a.pred||a.lo)});
     h+='<div class="sec"><b><span class="gtag" style="background:'+gcolor(g)+'">'+gname(g)+'</span></b><span>'+arr.length+' 所</span></div>';
     for(let i=0;i<arr.length;i++){
       const x=arr[i], d=SCORE-x.lo, j=judge(x,SCORE,1);
@@ -338,11 +348,24 @@ function render2(){
       if(x.tier==="C")tag+='<span class="tag t-warn">仅2026</span>';
       if(x.oq&&x.oq!=="不限"&&!sameArea(x.d))tag+='<span class="tag t-warn">外区计划 '+x.oq+'</span>';
       if(IDS==="f")tag='<span class="tag t-na">随迁计划 '+(x.sq||"—")+'</span>';
+      const pv=x.pred?Math.round(x.pred):null, hw=x.disp?Math.round(x.disp/2):0;
+      let p27='', pcls='#5A6472';
+      if(pv===null){p27='2027 推算值缺失，这一所只能按 2026 实线看';}
+      else if(x.disp>=60){p27='2027 区间约 '+pv+'±'+hw+'，跨度太大，这一所只看实线';pcls='#8A5A10';}
+      else{
+        const dd=SCORE-pv;
+        if(dd>=hw){p27='2027 约 '+pv+'±'+hw+'　按推算，你在它上方 '+dd+' 分';pcls='#1F5638';}
+        else if(dd>=0){p27='2027 约 '+pv+'±'+hw+'　按推算，刚贴线（高出 '+dd+' 分）';pcls='#8A5A10';}
+        else if(dd>=-hw){p27='2027 约 '+pv+'±'+hw+'　落在推算区间内，取决于当年波动';pcls='#8A5A10';}
+        else{p27='2027 约 '+pv+'±'+hw+'　按推算，差 '+(-dd)+' 分';pcls='#B03A2E';}
+      }
       h+='<div class="rec"><div class="r1" style="flex:1"><div class="n">'+esc(x.n)+tag+'</div>'
-       +'<div class="sub">末位志愿 '+x.vil+' · 计划 '+(x.q||"—")+' · 位次约 '+x.rank.toLocaleString()+' · <span style="color:'+(d>=0?"#2C6E49":"#8A5A10")+'">'+(d>=0?"高 "+d+" 分":"差 "+(-d)+" 分")+'</span></div></div>'
+       +'<div class="sub">末位志愿 '+x.vil+' · 计划 '+(x.q||"—")+' · 位次约 '+x.rank.toLocaleString()+' · <span style="color:'+(d>=0?"#2C6E49":"#8A5A10")+'">'+(d>=0?"2026 线以上 "+d+" 分":"2026 线以下 "+(-d)+" 分")+'</span>'
+       +'<br><span style="color:'+pcls+'">'+p27+'</span></div></div>'
        +'<div class="s" style="color:'+col+'">'+x.lo+'</div></div>';
     }
   }
+  h+='<div class="small" style="margin-top:10px">两条线口径不同：2026 是当年实际最低分，2027 是按三年走势推出的参考值，<b>不能把两者相减当"涨了还是降了"</b>。填表时以当年《报考指南》的招生计划与分数为准。</div>';
   h+='</div>';
   $("b2").innerHTML=h;
 }
@@ -385,7 +408,7 @@ function sim6(){
       +'<div class="vt">第 '+(i+1)+' 志愿 · '+gname(x.g)+'</div><div class="vn">'+esc(x.n)+'</div>'
       +'<div class="vd '+cls+'">'+j.t+(j.p>0?'　<span style="color:#1D3E6B;font-weight:700">把握约 '+Math.round(j.p*100)+'%</span>':'')+'</div></div>'
       +'<div style="text-align:right;min-width:78px"><div style="font-size:19px;font-weight:800;color:#B03A2E">'+x.lo+'</div>'
-      +(x.pred?'<div style="font-size:10px;color:#8A8F98;line-height:1.4">2027 约 '+Math.round(x.pred)+(x.disp?'±'+Math.round(x.disp/2):'')+'</div>':'')
+      +(x.pred?'<div style="font-size:10px;color:'+(x.disp>=60?'#8A5A10':'#8A8F98')+';line-height:1.4">'+(x.disp>=60?'2027 推算区间过宽，仅参考':'2027 约 '+Math.round(x.pred)+(x.disp?'±'+Math.round(x.disp/2):''))+'</div>':'')
       +'</div></div></div>';
   }
   let diag=diag6();
@@ -415,16 +438,18 @@ function diag6(){
   return h;
 }
 
+function pKey(x){return x.pred?x.pred:x.lo}
+function pLow(x){const p=x.pred?x.pred:x.lo; const hw=x.disp?x.disp/2:0; return p-hw}
 function buildPlan(mode){
-  const all=pool().filter(function(x){return x.lo<=SCORE});
+  const all=pool().filter(function(x){return pLow(x)<=SCORE+8});
   const g=grade(SCORE), used={}, out=[];
-  const same=all.filter(function(x){return x.g===g}).sort(function(a,b){return b.lo-a.lo});
-  const low1=all.filter(function(x){return x.g===g+1}).sort(function(a,b){return (b.p==="公办"?1:0)-(a.p==="公办"?1:0)||b.lo-a.lo});
-  const low2=all.filter(function(x){return x.g>=g+2&&x.lo>=SCORE-55}).sort(function(a,b){return (b.q||0)-(a.q||0)});
+  const same=all.filter(function(x){return x.g===g}).sort(function(a,b){return pKey(b)-pKey(a)});
+  const low1=all.filter(function(x){return x.g===g+1}).sort(function(a,b){return (b.p==="公办"?1:0)-(a.p==="公办"?1:0)||pKey(b)-pKey(a)});
+  const low2=all.filter(function(x){return x.g>=g+2&&pLow(x)>=SCORE-55}).sort(function(a,b){return (b.q||0)-(a.q||0)});
   for(let pos=1;pos<=6;pos++){
     let cand=[];
-    if(pos===1) cand=(mode==="A")?same:same.filter(function(x){return x.vil>=2});
-    else if(pos<=3) cand=same.filter(function(x){return x.vil>=pos});
+    if(pos===1) cand=(mode==="A")?same.filter(function(x){return x.disp<60&&SCORE>=pKey(x)}):same.filter(function(x){return x.vil>=2&&x.disp<60&&SCORE>=pKey(x)});
+    else if(pos<=3) cand=same.filter(function(x){return x.vil>=pos&&SCORE>=pLow(x)});
     else if(pos<=5) cand=low1;
     else cand=low1.concat(low2);
     let got=null;
@@ -432,14 +457,14 @@ function buildPlan(mode){
       const x=cand[k];
       if(used[x.n])continue;
       if(pos>=4&&pos<=5){
-        // 低一档里，越靠后越要挑"还会录到更后志愿"或计划大的
         if(x.vil*1.0+0.5 < 0)continue;
       }
       got=x;break;
     }
     if(!got){for(let k=0;k<cand.length;k++){if(!used[cand[k].n]){got=cand[k];break;}}}
     if(!got){
-      const rest=all.filter(function(x){return !used[x.n]&&x.g<=g+1}).sort(function(a,b){return b.lo-a.lo});
+      let rest=all.filter(function(x){return !used[x.n]&&x.g<=g+1&&pLow(x)<=SCORE}).sort(function(a,b){return pKey(b)-pKey(a)});
+      if(!rest.length) rest=all.filter(function(x){return !used[x.n]&&x.g<=g+1}).sort(function(a,b){return pKey(b)-pKey(a)});
       if(rest.length)got=rest[0];
     }
     if(!got)break;
@@ -447,12 +472,13 @@ function buildPlan(mode){
   }
   return out;
 }
+
 function renderPlan(list,title,note){
   let h='<div class="plan"><h4>'+title+'<span>'+note+'</span></h4>';
   for(let i=0;i<list.length;i++){
     const x=list[i],j=judge(x,SCORE,i+1);
     const cls={ok:"#1F5638",dead:"#8E2F25",low:"#8A5A10",safe:"#1D3E6B"}[j.k];
-    h+='<div class="pe"><b>第 '+(i+1)+'</b>'+esc(x.n)+(x.p==="民办"?' <span class="tag t-na">民办</span>':'')+'<span class="r">'+x.lo+' · '+gname(x.g)+'</span><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+(i>=3?'（低一档，等于止损线：到这一位基本就是它了）':'')+'</div></div>';
+    h+='<div class="pe"><b>第 '+(i+1)+'</b>'+esc(x.n)+(x.p==="民办"?' <span class="tag t-na">民办</span>':'')+'<span class="r">'+x.lo+(x.pred?' · 27约'+Math.round(x.pred):'')+' · '+gname(x.g)+'</span><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+(i>=3?'（低一档，等于止损线：到这一位基本就是它了）':'')+'</div></div>';
   }
   h+='</div>';
   return h;
@@ -464,7 +490,7 @@ function render4(){
   h+='<div class="small" style="margin-bottom:10px">两套都遵守同一条铁律：<b>梯度从高到低排，后面的志愿只会更"容易录"</b>。反过来的写法，会在前面就被低一档的学校收走。</div>';
   h+=renderPlan(A,'甲 · 第 1 位先吃掉同梯度最靠前的那所','愿意在该梯度内拼第 1 志愿');
   h+=renderPlan(B,'乙 · 第 1、2 位放在"能延到第 2 志愿"的校','更稳，但可能错过最靠前的那所');
-  h+='<div class="small" style="margin-top:4px">编排只按梯度、末位志愿序号、计划数与分数四条排，不含当年报考热度，也不是录取概率承诺。真填之前，每一格都要拿当年《报考指南》的招生计划核对一遍。</div>';
+  h+='<div class="small" style="margin-top:4px">编排按梯度、末位志愿序号、计划数与分数四条排，并参考 2027 推算值决定谁先谁后；推算跨度超过 60 分的不放第 1 位。不含当年报考热度，也不是录取概率承诺。真填之前，每一格都要拿当年《报考指南》的招生计划核对一遍。</div>';
   h+='</div>';
   $("b4").innerHTML=h;
 }
