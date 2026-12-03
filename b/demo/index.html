@@ -310,7 +310,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">D.B013#013.DEMO</div>
+        <div id="ver">D.B014#014.DEMO</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
       </footer>
@@ -697,13 +697,79 @@ function buildPlan(mode){
   return out;
 }
 
-function renderPlan(list,title,note){
+function bGamble(list,SCORE){
+  var n=list.length,f=list[0],l2=list[n-1];
+  var sk=keyspan(list),df=SCORE-(f.pred||f.lo),dl=SCORE-(l2.pred||l2.lo);
+  var sameg=true,i;
+  for(i=1;i<n;i++)if(list[i].g!==list[0].g)sameg=false;
+  if(sameg)return '六格全压在第 '+f.g+' 梯度这一档：赌的是这一档今年整体不抬线。抬一点，六格一起失效；不抬，你就是这一档里最靠前的那批人。';
+  if(sk>=40)return '用 '+sk+' 分的宽度把分数带拉开，前面抢层次、后面兜底，赌的是"中间总有一档站得住"。代价是前面几格真去赌了，不一定中。';
+  if(df<=-4)return '第 1 位就差了 '+Math.round(-df)+' 分，是明牌在赌它降线；后面 '+sk+' 分宽度是给这场赌准备的缓冲。';
+  if(df>=12)return '第 1 位高出推算线 '+Math.round(df)+' 分，等于用确定性换掉了上限——这套不太可能空手，但拿到的层次也就到第 1 位为止。';
+  return '前段贴线拿、后段拉开兜底，赌的是"两头总有一头站住"。这套的把握主要来自后段——前段是明牌，后段才是那根保险绳。';
+}
+function keyspan(list){
+  var mn=1e9,mx=-1e9,i,k;
+  for(i=0;i<list.length;i++){k=pKey(list[i]);if(k<mn)mn=k;if(k>mx)mx=k;}
+  return Math.round(mx-mn);
+}
+function bWhy(list,label,SCORE,sib,sibLabel){
+  if(!list||!list.length)return '';
+  var i,n=list.length,gs=[],keys=[],dead=[],inv=[],gaps=[],drops=[];
+  for(i=0;i<n;i++){
+    var x=list[i],j=judge(x,SCORE,i+1);
+    gs.push(x.g);keys.push(pKey(x));
+    if(j.k==='dead')dead.push(i+1);
+    if(i>0){drops.push(gs[i]-gs[i-1]);if(gs[i]<gs[i-1])inv.push(i+1);}
+  }
+  for(i=1;i<n;i++)if(gs[i]-gs[i-1]>1)gaps.push({at:i+1,j:gs[i]-gs[i-1]});
+  var span=Math.round(keys[0]-keys[n-1]);
+  var h='<div style="margin-top:11px;padding:11px 13px;background:#FBF7EF;border:1px solid #E7DECD;border-radius:9px;line-height:1.9;font-size:11.8px;color:#3A4A5C;">';
+  h+='<div style="font-weight:700;color:#B08A3E;font-size:11px;letter-spacing:.06em;margin-bottom:6px;">这套为什么排成这样 · '+label+'</div>';
+
+  /* 1 梯度曲线 */
+  var gtxt=gs.join(' / ');
+  var up=(gs[n-1]-gs[0]);
+  h+='<div style="margin-bottom:7px;"><b>这套在赌什么</b>　'+bGamble(list,SCORE)+'</div>';
+  h+='<div style="margin-bottom:7px;"><b>梯度走向</b>　六位的梯度是 '+gtxt+'，从第 '+gs[0]+' 梯度走到第 '+gs[n-1]+' 梯度（'+(up>0?'往下走 '+up+' 档':(up===0?'全在同一档':'往上走 '+(-up)+' 档'))+'）；首尾推算线相差 '+span+' 分，这就是这套能覆盖的分数带——你只要落在这 '+span+' 分里任何一处，后面总有一位接得住。</div>';
+
+  /* 2 断档与倒挂 */
+  var seg=[];
+  if(gaps.length){seg.push('第 '+gaps.map(function(o){return o.at}).join('、')+' 位出现跳档（一次跨 '+gaps.map(function(o){return o.j}).join('/')+' 档），中间那段分数没有对应的校，等于空出一格');}
+  if(inv.length){seg.push('第 '+inv.join('、')+' 位出现倒挂（后面的梯度比前面高），梯度高的放后面，实际上会被前面的先录走，后面那格白费');}
+  if(!seg.length)seg.push('六位梯度单调往下、没有跳档也没有倒挂，这是能生效的前提');
+  h+='<div style="margin-bottom:7px;"><b>断档与倒挂</b>　'+seg.join('；')+'。</div>';
+
+  /* 3 有效票 */
+  if(dead.length){h+='<div style="margin-bottom:7px;"><b>哪几位是废票</b>　第 '+dead.join('、')+' 位：那一所的同梯度录取在该位次之前就满了，轮到你这格时已经没有名额。<b>这一套实际只有 '+(n-dead.length)+' 张票在起作用</b>，把握度按 '+n+' 位算会偏高。</div>';}
+  else h+='<div style="margin-bottom:7px;"><b>哪几位是废票</b>　没有。六个位次都在它自己的录取位次之内，每一格都是有效票。</div>';
+
+  /* 4 首尾 */
+  var f=list[0],l2=list[n-1];
+  var df=SCORE-(f.pred||f.lo), dl=SCORE-(l2.pred||l2.lo);
+  h+='<div style="margin-bottom:7px;"><b>头与尾</b>　第 1 位「'+esc(f.n)+'」按 2027 推算 '+Math.round(f.pred||f.lo)+' 分，你'+(df>=0?'高 '+Math.round(df)+' 分':'差 '+Math.round(-df)+' 分')+'——这一位定这套的上限；第 '+n+' 位「'+esc(l2.n)+'」推算 '+Math.round(l2.pred||l2.lo)+' 分，你'+(dl>=0?'高 '+Math.round(dl)+' 分':'差 '+Math.round(-dl)+' 分')+'——'+(dl>=15?'保底够厚，基本是兜底而不是赌':'保底偏薄，这一位本身也在赌')+'。</div>';
+
+  /* 5 与另一套的分野 */
+  if(sib&&sib.length){
+    var diff=[];
+    for(i=0;i<Math.min(n,sib.length);i++){
+      if(list[i].n!==sib[i].n)diff.push('第 '+(i+1)+' 位（'+esc(list[i].n)+' ↔ '+esc(sib[i].n)+'）');
+    }
+    if(diff.length)h+='<div><b>与「'+esc(sibLabel)+'」的实质差别</b>　只差在 '+diff.join('、')+'。'+(diff.length===1?'其余五位完全一样，所以两套的差别就是这一格的赌法：一位去抢层次、一位去换稳妥。':'差别集中在头几位，越往后两套越像——真正要做的决定，就是前两格敢不敢往上放。')+'</div>';
+    else h+='<div><b>与「'+esc(sibLabel)+'」的实质差别</b>　两套选中的校完全相同，只是判定口径不同；填哪一套结果一样。</div>';
+  }
+  h+='</div>';
+  return h;
+}
+
+function renderPlan(list,title,note,sib,sibLabel){
   let h='<div class="plan"><h4>'+title+'<span>'+note+'</span></h4>';
   for(let i=0;i<list.length;i++){
     const x=list[i],j=judge(x,SCORE,i+1);
     const cls={ok:"#1F5638",dead:"#8E2F25",low:"#8A5A10",safe:"#1D3E6B"}[j.k];
     h+='<div class="pe"><b>第 '+(i+1)+'</b>'+esc(x.n)+(x.p==="民办"?' <span class="tag t-na">民办</span>':'')+'<span class="r">'+x.lo+(x.pred?' · 2027 约 '+Math.round(x.pred):'')+' · '+gname(x.g)+'</span><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+(i>=3?'（低一档，等于止损线：到这一位基本就是它了）':'')+'</div></div>';
   }
+  if(typeof bWhy==='function')h+='<div class="lockbar">🔒 这一套的结构、赌注与逐位理由，正式版可解锁。</div>';
   h+='</div>';
   return h;
 }
@@ -712,8 +778,8 @@ function render4(){
   if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$("b4").innerHTML=h+'</div>';return;}
   const A=buildPlan('A'),B=buildPlan('B');
   h+='<div class="small" style="margin-bottom:10px">两套都遵守同一条铁律：<b>梯度从高到低排，后面的志愿只会更"容易录"</b>。反过来的写法，会在前面就被低一档的学校收走。</div>';
-  h+=renderPlan(A,'甲 · 第 1 位先吃掉同梯度最靠前的那所','愿意在该梯度内拼第 1 志愿');
-  h+=renderPlan(B,'乙 · 第 1、2 位放在"能延到第 2 志愿"的校','更稳，但可能错过最靠前的那所');
+  h+=renderPlan(A,'甲 · 第 1 位先吃掉同梯度最靠前的那所','愿意在该梯度内拼第 1 志愿',B,'乙');
+  h+=renderPlan(B,'乙 · 第 1、2 位放在"能延到第 2 志愿"的校','更稳，但可能错过最靠前的那所',A,'甲');
   h+=DISC;
   h+='<div class="small" style="margin-top:4px">编排按梯度、末位志愿序号、计划数与分数四条排，并参考 2027 推算值决定谁先谁后；推算跨度超过 60 分的不放第 1 位。不含当年报考热度，也不是录取概率承诺。真填之前，每一格都要拿当年《报考指南》的招生计划核对一遍。</div>';
   h+='</div>';
