@@ -310,7 +310,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">D.B012#012.DEMO</div>
+        <div id="ver">D.B013#013.DEMO</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
       </footer>
@@ -827,7 +827,7 @@ function render(){
   QS.forEach(function(q){const o=document.createElement("option");o.value=q;o.textContent=q;qd.appendChild(o);});
   qd.value="天河";
   $("sc").value=680;
-  var hk=document.getElementById("hk1"); if(hk) hk.textContent=SCH.length;
+  var hk=document.getElementById("hk1"); if(hk) hk.textContent=168;   /* 对外统一口径：168 所可比对（校库 169 所，1 所不对天河户籍生开放） */
   $("tabs").addEventListener("click",function(e){
     const t=e.target.closest(".tab");if(!t)return;
     [].forEach.call(this.querySelectorAll(".tab"),function(x){x.classList.remove("on")});
