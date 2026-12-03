@@ -310,7 +310,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">D.B011#011.DEMO</div>
+        <div id="ver">D.B012#012.DEMO</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
       </footer>
@@ -473,7 +473,16 @@ function pool(){
   return out;
 }
 function phi(z){return 1/(1+Math.exp(-1.702*z))}
-function prob(x,score){ if(!x)return 0; const c=x.pred?x.pred:(x.mu||x.lo); const w=x.sd||10; return phi((score-c)/w) }
+/* 上线概率：该校三年线差只是“这所校自己”的波动，还漏了“当年整体难度”这一层共同漂移。
+   实测同一梯度校在相邻两年常整体一起涨落（共同因子 σ≈8 分），且三年样本的离散度会低估总体，
+   所以先把样本 sd 无偏化（×1.22），再叠加共同因子，最后给一个 11 分下限，避免“三年没动过”的校被算成 95%。 */
+function prob(x,score){
+  if(!x)return 0;
+  const c=x.pred?x.pred:(x.mu||x.lo);
+  const raw=(x.sd||12)*1.22;
+  const w=Math.max(11,Math.sqrt(raw*raw+64));
+  return phi((score-c)/w);
+}
 function judge(x,score,pos){
   if(!x)return {k:"na",t:"这一格没填",p:0};
   const p=prob(x,score);
@@ -483,6 +492,8 @@ function judge(x,score,pos){
   if(score<line){
     let t="按 2027 推算 "+pv+(hw>0?'±'+hw:'')+"，差 "+(line-score)+" 分";
     if(x.lo>score)t+="（2026 实际线 "+x.lo+"）";
+    if(p>=0.25)t+="；差得不算远，仍有约 "+Math.round(p*100)+"% 机会碰到它降线";
+    else t+="；这个差距要靠它大幅降线，机会很小";
     return {k:"low",t:t,p:p};
   }
   const gy=grade(score), gs=x.g;
