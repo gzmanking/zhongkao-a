@@ -306,7 +306,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">B.V024#024.8E944195</div>
+        <div id="ver">B.V025#025.B5F24E11</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
       </footer>
@@ -517,6 +517,39 @@ function ruleCard(){
   +'<br><b>止损位</b>　第 4 位以后，作用不是“再中一次”，而是定死你最少落到哪一档。'
   +'</div></div>';
 }
+/* 第二批次阻断：名额分配在先，录走则六格作废。
+   这里不猜具体学校，只给三档自评，换一个可算的阻断概率。 */
+var B2SEL='mid', B2P=0.55;
+function setB2(k){
+  B2SEL=k; B2P=(k==='hi'?0.80:(k==='lo'?0.30:0.55));
+  try{render1()}catch(e){}
+  try{render4()}catch(e){}
+}
+function b2Card(){
+  var opts=[['hi','很稳','校内线比我低 15 分以上',0.80],
+            ['mid','差不多','跟我的分咬得很紧（±15 分）',0.55],
+            ['lo','要冲','我比它的线还差几分',0.30]];
+  var h='<div class="card"><div class="title"><i>3</i>先定一条前提：第二批次会先把人提走</div>'
+   +'<div class="info">名额分配在<b>第二批次</b>单独录取，比第三批次早。'
+   +'“考生一旦被前面的志愿学校录取，就不再参加后续志愿投档。”'
+   +'所以这 6 个格不是“用不上”，是<b>从来没轮到</b>——第二批次录走，六格全部作废。</div>'
+   +'<div class="small" style="margin-top:10px">你第二批次第 1 位填的那所，把握大概在哪一档？</div>'
+   +'<div style="display:flex;gap:7px;margin-top:8px">';
+  opts.forEach(function(o){
+    var on=(B2SEL===o[0]);
+    h+='<button type="button" onclick="setB2(\''+o[0]+'\')" style="flex:1;padding:8px 6px;border-radius:9px;cursor:pointer;'
+      +'border:1px solid '+(on?'#1D3E6B':'#D8E0EA')+';background:'+(on?'#1D3E6B':'#fff')+';'
+      +'color:'+(on?'#fff':'#33475F')+';font-family:inherit;font-size:11.5px;line-height:1.5">'
+      +'<b style="display:block;font-size:12.5px">'+o[1]+'</b><span style="opacity:.85">'+o[2]+'</span></button>';
+  });
+  h+='</div>';
+  h+='<div style="margin-top:11px;padding:11px;border-radius:10px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:12.5px;line-height:1.85;color:#33475F">'
+   +'按这一档估，你被第二批次提走的概率约 <b>'+Math.round(B2P*100)+'%</b>，'
+   +'这 6 个志愿真正生效的概率是 <b>'+Math.round((1-B2P)*100)+'%</b>。'
+   +'下面所有编排、所有把握度，都要先乘上这个 <b>'+Math.round((1-B2P)*100)+'%</b> 才成立。</div>';
+  h+='<div class="small" style="margin-top:9px">这是自评档位，不是精确概率。要把第二批次算准（第 1 位谁、第 2/3 格该不该留空），去 A 版用名额池算——那里按你本校分到的名额、本校三年录取线逐格算，这页算不出来。</div></div>';
+  return h;
+}
 function render1(){
   const r=rankOf(SCORE), g=grade(SCORE);
   const all=pool();
@@ -550,7 +583,8 @@ function render1(){
   h+='<div class="small" style="margin-top:9px">2026 实线口径下你够得着 <b>'+ok26+'</b> 所，换成 2027 推算线（区间下沿）是 <b>'+ok27+'</b> 所，'+ddTxt+'；按推算线中点算是 <b>'+po+'</b> 所。'
    +'<br>推算线按该校 2024–2026 三年最低分与位次外推，每校附一个波动区间；区间宽于 60 分的，可报清单里会提示只看实线。官方计划发布后以官方为准。</div>';
   h+='</div>';
-  h+='<div class="card"><div class="title"><i>3</i>先看懂一条：梯度保护</div>'
+  h+=b2Card();
+  h+='<div class="card"><div class="title"><i>4</i>再看懂一条：梯度保护</div>'
    +'<div class="info">投档时先按成绩把全体考生切成 6 档，前一档全部投完，才轮到下一档。<br>'
    +'所以你的分数只要比某校最低分所处梯度高一档，<b>这所学校放第 1 位还是第 6 位，结果一样，都会录你</b>。<br>'
    +'反过来说：把它放在第 1 位，你会在这所学校就被提走，后面五个志愿一个都用不上。</div>'
@@ -801,6 +835,10 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  for(i=0;i<n;i++){dcp+='第 '+rows[i].pos+' 位贡献 '+Math.round(contrib[i]*100)+'%'+(i===n-1?'。':'，');}
  dcp+='算法是逐位独立近似 P=1-(1-p1)(1-p2)…(1-p'+n+')，可以手算复核。同一年各校难度是联动的（一起抬、一起降），独立假设会高估，真实值通常还要低 3—6 个百分点；六格比三格摊得更开，这个折损也更明显。';
  h+='<div style="margin-bottom:8px;"><b>把握度怎么来的</b>　'+dcp+'</div>';
+ var eff6=Math.round(Math.min(99,PALL*100)*(1-B2P));
+ h+='<div style="margin-bottom:8px;"><b>先扣掉第二批次这一刀</b>　你有名额分配资格，第二批次有 <b>'+Math.round(B2P*100)+'%</b> 的概率先把人提走，提走则这套六格全部作废。'
+   +'把这刀扣掉后，这套编排真正生效的把握是 <b>'+eff6+'%</b>（'+Math.min(99,Math.round(PALL*100))+'% × '+Math.round((1-B2P)*100)+'%）。'
+   +(B2P>=0.55?'这个数说明：六格排得再漂亮，也在赌第二批次没录。先去 A 版把第二批次三格算清楚，再回来排这六格。':'这一档下六格多半真的会轮到，值得细排。')+'</div>';
 
  /* 最大风险 */
  var rk='';
@@ -876,6 +914,10 @@ function render4(){
   let h='<div class="card"><div class="title"><i>5</i>两套编排</div>';
   if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$("b4").innerHTML=h+'</div>';return;}
   const A=buildPlan('A'),B=buildPlan('B');
+  h+='<div style="margin-bottom:10px;padding:10px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #EFD3A4;font-size:11.8px;line-height:1.8;color:#8A5A10;">'
+   +'<b>前提没定，这套编排就先别抄。</b> 第二批次（名额分配）在前，'
+   +'按你上一页自评的档位，被提走的概率约 <b>'+Math.round(B2P*100)+'%</b>——被提走，下面两套六格全部作废。'
+   +'第二批次怎么填，去 A 版算，这页没有你本校的名额池数据。</div>';
   h+='<div class="small" style="margin-bottom:10px">两套都遵守同一条铁律：<b>梯度从高到低排，后面的志愿只会更"容易录"</b>。反过来的写法，会在前面就被低一档的学校收走。</div>';
   h+=posPow6(SCORE,A);
   h+=renderPlan(A,'甲 · 第 1 位先吃掉同梯度最靠前的那所','愿意在该梯度内拼第 1 志愿',B,'乙');
