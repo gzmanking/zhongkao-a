@@ -306,7 +306,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">B.V023#023.D63DA7D7</div>
+        <div id="ver">B.V024#024.8E944195</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
       </footer>
@@ -607,7 +607,7 @@ function buildV3(){
   const all=pool().filter(function(x){return x.lo<=SCORE+25}).sort(function(a,b){return b.lo-a.lo});
   h+='<div class="small" style="margin-bottom:9px">下面 6 个位置，按你实际想填的顺序挑。判定会自动算：这一位是有效、被截、还是分数不够。清单放宽到比你高 25 分，方便你试“冲”——标 ↑ 的就是这类。</div>';
   for(let i=0;i<6;i++){
-    h+='<div class="field" style="margin-bottom:8px"><label>第 '+(i+1)+' 志愿</label><select id="v'+i+'" onchange="sim6()"><option value="">选择高中（也可不填）</option>';
+    h+='<div class="field" style="margin-bottom:8px"><label>第 '+(i+1)+' 志愿</label><select id="v'+i+'" onchange="sim6()"><option value="">选择高中（也可不填，从后往前少填合规）</option>';
     let curG=0;
     for(let k=0;k<all.length;k++){
       if(all[k].g!==curG){curG=all[k].g;h+='<optgroup label="'+gname(curG)+'">';}
@@ -805,7 +805,7 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  /* 最大风险 */
  var rk='';
  if(inv.length)rk='顺序本身有硬伤，先改顺序再谈深浅：把梯度高的往前挪，否则后面几格永远轮不到。';
- else if(dead.length>=2)rk='废票太多。这套的“六格”是虚的，实际只在 '+eff+' 格上竞争；要么把废位换成末位志愿序号更靠后的校，要么干脆留空。';
+ else if(dead.length>=2)rk='废票太多。这套的“六格”是虚的，实际只在 '+eff+' 格上竞争；要么把废位换成末位志愿序号更靠后的校，要么只填到前面几位（六格不要求报满，从尾部少填不影响投档资格）。';
  else if(f.k==='flat')rk='六个位置押在同一个梯度判断上。这一档今年若整体抬 8—10 分（去年全广州只有 40% 高中涨跌幅在 10 分内），六格会同时失效。';
  else if(a.d<=-3)rk='上限那一格是明牌在赌降线。它不中，整套的层次就由第 2 位决定——要接受“冲不上就掉一档”这个结果再填。';
  else if(z.d<10)rk='兜底偏薄：最后一位本身也在赌，一旦前面几格全部失手，这一格不一定接得住。';
