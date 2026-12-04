@@ -310,7 +310,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">D.B020#020.DEMO</div>
+        <div id="ver">D.B022#022.DEMO</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
       </footer>
@@ -817,6 +817,43 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  return h;
 }
 
+function posPow6(SCORE,plan1){
+ var i,x,all=pool(),g=grade(SCORE),same=[];
+ for(i=0;i<all.length;i++)if(all[i].g===g)same.push(all[i]);
+ if(!same.length)return '';
+ var n=same.length,c1=0,c2=0,c3=0,mx1=0,mx2=0,mx3=0,k,v;
+ for(i=0;i<n;i++){
+  x=same[i];v=x.vil||1;k=pKey(x);
+  if(k>mx1)mx1=k;
+  if(v>=2&&k>mx2)mx2=k;
+  if(v>=3&&k>mx3)mx3=k;
+  if(v>=3)c3++;else if(v>=2)c2++;else c1++;
+ }
+ var gap12=Math.round(mx1-mx2),gap23=Math.round(mx2-mx3);
+ var p1=(plan1&&plan1.length)?prob(plan1[0],SCORE):0;
+ var w2=Math.round((1-p1)*100),w3=Math.round((1-p1)*(1-p1)*100);
+ var h='<div style="margin:10px 0 4px;padding:12px 13px;border-radius:10px;background:#fff;border:1px solid #E1E8F2;line-height:1.95;font-size:12px;color:#33475F;">';
+ h+='<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:7px;">六志愿不是六次机会</div>';
+ h+='你在<b>第 '+g+' 梯度</b>，这一档可报 <b>'+n+'</b> 所（2026 有录取记录）。按它们的<b>末位志愿序号</b>拆：<b>'+c1+'</b> 所第 1 志愿就录满，<b>'+c2+'</b> 所能撑到第 2 位，<b>'+c3+'</b> 所能撑到第 3 位及以后。<br>';
+ h+='也就是说，<b>第 1 志愿你有 '+n+' 个候选，第 2 志愿只剩 '+(c2+c3)+' 个，第 3 志愿起只剩 '+c3+' 个</b>——第 2、3 位能填的校，在规则层面就已经被筛掉了 '+c1+' 所。';
+ h+='<div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:11.8px;">';
+ h+='<b style="color:#1D3E6B;">“第 1 志愿比第 2 志愿高出一大截”，差在这一条上</b><br>';
+ h+='第 1 位能放这一档<b>最靠前的那所（推算 '+Math.round(mx1)+' 分）</b>；';
+ h+='第 2 位最高只能放到（推算 '+Math.round(mx2)+' 分）的校——因为它必须是一所“第 1 志愿没录满”的校，而这一档最热的那批恰恰都是第 1 志愿就满。';
+ if(gap12>0)h+='两者差 <b>'+gap12+' 分</b>，这 ' + gap12 + ' 分不是你选出来的，是规则筛出来的：你把它放第 2 位，就已经注定降一档。';
+ h+='<span style="color:#7A8598;">第 3 位再降 '+Math.max(0,gap23)+' 分，第 4—6 位只能跨到下一梯度去找人。</span>';
+ h+='</div>';
+ h+='<div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:#FFF8EA;border:1px solid #EFD3A4;font-size:11.8px;">';
+ h+='<b>两层衰减，别混在一起看</b><br>';
+ h+='<b>① 层次衰减（规则决定，与分数无关）</b>：第 1 位 '+Math.round(mx1)+' → 第 2 位 '+Math.round(mx2)+(gap12>0?('（少 '+gap12+' 分）'):'')+(gap23>0?(' → 第 3 位 '+Math.round(mx3)+'（再少 '+gap23+' 分）'):' → 第 3 位起不再下降，剩下的是同价位里的校，区别只在校风、名额与走读距离')+'。<br>';
+ h+='<b>② 触发衰减（取决于你自己）</b>：第 1 位 100%，第 2 位 <b>'+w2+'%</b>、第 3 位 <b>'+w3+'%</b>、往后每加一位再乘一次失手率。第 1 位把握越低，后面几格越“经常被用到”。<br>';
+ h+='<b>两层合起来才是真结论</b>：第 2 位被触发的概率可能不低（'+w2+'%），但它一旦真被触发，就意味着<b>第 1 位没中</b>，而第 2 位能开出的最高层次只有 '+Math.round(mx2)+' 分。所以第 1 位决定的是<b>上限</b>，第 2 位起的每一格只决定<b>下限</b>——这才是“第 1 志愿比第 2 志愿高出一大截”的实际含义。<br>';
+ h+='比概率更狠的是相关性：第 1 位失手，往往不是它自己涨了，而是这一档今年整体抬线——同一梯度的校一起抬，第 2 位那所也在抬。所以“第 1 位不中、第 2 位接住”，比独立相乘算出来的难得多。<br>';
+ h+='<b>结论：第 1、2 志愿是真正在竞争的两位，第 3 位是过渡，第 4—6 位在数学上接近不存在——它们的真实作用是“止损线”，定死你最少落到哪一档，不是“机会”。</b>';
+ h+='</div></div>';
+ return h;
+}
+
 function renderPlan(list,title,note,sib,sibLabel){
   let h='<div class="plan"><h4>'+title+'<span>'+note+'</span></h4>';
   for(let i=0;i<list.length;i++){
@@ -833,6 +870,7 @@ function render4(){
   if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$("b4").innerHTML=h+'</div>';return;}
   const A=buildPlan('A'),B=buildPlan('B');
   h+='<div class="small" style="margin-bottom:10px">两套都遵守同一条铁律：<b>梯度从高到低排，后面的志愿只会更"容易录"</b>。反过来的写法，会在前面就被低一档的学校收走。</div>';
+  h+=posPow6(SCORE,A);
   h+=renderPlan(A,'甲 · 第 1 位先吃掉同梯度最靠前的那所','愿意在该梯度内拼第 1 志愿',B,'乙');
   h+=renderPlan(B,'乙 · 第 1、2 位放在"能延到第 2 志愿"的校','更稳，但可能错过最靠前的那所',A,'甲');
   h+=DISC;
