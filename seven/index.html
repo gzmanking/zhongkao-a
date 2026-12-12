@@ -27,7 +27,7 @@ background:var(--paper);color:var(--ink);line-height:1.6;font-size:15px;}
 .flabel{display:block;font-size:10.5px;letter-spacing:.14em;color:var(--ink3);margin:14px 0 6px;font-weight:600;}
 .sel,.inp{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;font-family:inherit;color:var(--ink);}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 0;counter-reset:tabc;}
-.tab{padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13.5px;color:var(--ink2);font-family:inherit;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;}
+.tab{white-space:nowrap;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:13.5px;color:var(--ink2);font-family:inherit;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;}
 .tab::before{counter-increment:tabc;content:counter(tabc,decimal-leading-zero);font-family:"Songti SC",serif;font-size:10px;color:#B3AB9C;}
 .tab.on{color:var(--navy);font-weight:700;border-color:var(--red);background:#F6F1E5;}
 .tab:last-child{grid-column:1/-1;}
@@ -99,9 +99,9 @@ td.n1{font-family:"Songti SC",serif;font-weight:700;color:var(--navy);}
   <nav class="tabs" id="tabs">
     <button class="tab on" data-t="1">名额表</button>
     <button class="tab" data-t="2">分数诊断</button>
-    <button class="tab" data-t="3">三志愿模拟</button>
+    <button class="tab" data-t="3">三志愿</button>
     <button class="tab" data-t="4">按高中查</button>
-    <button class="tab" data-t="5">全市体检表</button>
+    <button class="tab" data-t="5">全市体检</button>
     <button class="tab" data-t="6">推荐方案</button>
     <button class="tab" data-t="7">捡漏雷达</button>
   </nav>
