@@ -837,7 +837,7 @@ function b6(){
     }
     var cells=(pl.tag==='bao'&&!pl.o.p1)?[[1,null]]:[[1,pl.o.p1],[2,pl.o.p2],[3,pl.o.p3]];
     PLANS[pl.tag]={k:pl.k,d:pl.d,p1:pl.o.p1,p2:pl.o.p2,p3:pl.o.p3,xn:x[1],S:S};
-    h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+' <button class="mini" onclick="copySet(\''+pl.tag+'\')">复制这套</button></span></div>';
+    h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+' <button class="mini" onclick="saveSet(\''+pl.tag+'\')">存下</button> <button class="mini" onclick="copySet(\''+pl.tag+'\')">复制这套</button></span></div>';
     h+='<div class="info" style="margin:0 0 8px;"><b>这一套在做什么</b>　'+es+'</div>';
     h+=cells.map(function(cell){
       var pos=cell[0],c=cell[1];
@@ -875,7 +875,8 @@ function b6(){
   h+='<div class="info"><b>三套怎么挑</b><br>先看上面那条账：有没有格子能赚分。有 2 个以上再谈「三套」；只有 1 个，就只用套 2 的第 1 位，后面能省则省；一个都没有，第 1 位押一所想要的、后面留空。'
     +'要上限 → 套 1（愿意赌第一志愿空转）；要大概率拿下 → 套 2（默认主选）；要降一档但基本落袋 → 套 3（前提是它真的存在）。</div>';
   h+='<div class="warn" style="margin-top:12px;">记住一条：名额分配是「录了就结束」。前面任何一位被录取，后面全部作废，第三批次也不再投档。所以留空不是放弃，是把选择权留给自己。</div>';
-  document.getElementById('b6').innerHTML=h;
+  h+='<div id="mypl"></div>';
+  document.getElementById('b6').innerHTML=h;renderP();
 }
 
 function toast(t){var d=document.getElementById('tt');if(!d){d=document.createElement('div');d.id='tt';d.className='toast';document.body.appendChild(d);}d.textContent=t;d.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){d.classList.remove('on');},1800);}
@@ -912,6 +913,50 @@ function copySet(tag){
   L.push('');
   L.push('说明：名额分配是校内竞争，分数是「你校录到的最低分」；一旦被前一位录取，后续志愿和第三批次都不再投档。本表按 2026 官方数据推算，不构成录取承诺。');
   copyText(L.join('\n'));
+}
+function pkey(){var id='owner';try{id=localStorage.getItem('zkk')||'owner';}catch(e){}return 'apl_'+id;}
+function getP(){try{return JSON.parse(localStorage.getItem(pkey())||'[]')||[];}catch(e){return [];}}
+function slim(c){return c?{n:c.n,lo:c.lo,p:c.p,q:c.q,vil:c.vil}:null;}
+function saveSet(tag){
+  var p=PLANS[tag];
+  if(!p){toast('先选初中和分数');return;}
+  if(!p.p1&&!p.p2&&!p.p3){toast('这一套三格全空，没有可存的志愿');return;}
+  var arr=getP();
+  var key=p.S+'|'+p.xn+'|'+JSON.stringify([p.p1&&p.p1.n,p.p2&&p.p2.n,p.p3&&p.p3.n]);
+  var dup=arr.some(function(x){return (x.score+'|'+x.xn+'|'+JSON.stringify([x.p1&&x.p1.n,x.p2&&x.p2.n,x.p3&&x.p3.n]))===key;});
+  if(dup){toast('这套已经存过了');return;}
+  arr.unshift({t:Date.now(),score:p.S,xn:p.xn,k:p.k,p1:slim(p.p1),p2:slim(p.p2),p3:slim(p.p3)});
+  try{localStorage.setItem(pkey(),JSON.stringify(arr.slice(0,12)));}catch(e){toast('本机存储已满，删几条再存');return;}
+  renderP();toast('已存下（只有这个访问码能看见）');
+}
+function delP(i){var arr=getP();arr.splice(i,1);try{localStorage.setItem(pkey(),JSON.stringify(arr));}catch(e){}renderP();toast('已删除');}
+function copyP(i){var a=getP()[i];if(!a)return;copyPlanObj(a);}
+function planText(a){
+  var L=['广州中考 · 第二批次（名额分配）志愿表','初中：'+a.xn,'预估分：'+a.score,'方案：'+a.k+'（存档）',''];
+  [[1,a.p1],[2,a.p2],[3,a.p3]].forEach(function(q){var c=q[1];
+    if(!c){L.push('第 '+q[0]+' 志愿：留空');return;}
+    L.push('第 '+q[0]+' 志愿：'+c.n+'　校内线 '+c.lo+'　名额 '+c.q+' 个　把握 '+c.p+'%　认到第 '+c.vil+' 位');});
+  L.push('');L.push('说明：名额分配是校内竞争，分数是「你校录到的最低分」；一旦被前一位录取，后续志愿和第三批次都不再投档。本表按 2026 官方数据推算，不构成录取承诺。');
+  return L.join('\n');
+}
+function copyPlanObj(a){copyText(planText(a));}
+function renderP(){
+  var box=document.getElementById('mypl');if(!box)return;
+  var arr=getP();
+  var h='<div class="sec"><b>我的存档</b><span>'+arr.length+' 套 · 只在这个访问码下可见</span></div>';
+  if(!arr.length){
+    h+='<div class="info" style="margin:0;">还没有存档。把某一套定下来，点右上角「存下」——存的是分数、初中和三志愿，下次进来能拿来跟新算的一套对比。存档只写在这台设备的这个访问码下，换码、换人、换设备都看不到。</div>';
+  }else{
+    h+='<div class="info" style="margin:0 0 8px;">这些存档只属于当前访问码，存在本机浏览器里；清浏览器缓存会一起清掉。点「复制」可直接粘到志愿填报表。</div>';
+    arr.forEach(function(a,i){
+      var d=new Date(a.t),mm=(d.getMonth()+1)+'/'+d.getDate();
+      var pos=[a.p1,a.p2,a.p3].map(function(c){return c?esc(c.n):'留空';}).join(' / ');
+      h+='<div class="rec"><div class="r1"><div class="rn">'+a.score+' 分 · '+esc(a.xn)+'</div><div class="rs">'+mm+'</div></div>'
+        +'<div class="r2">'+esc(a.k)+'　'+pos+'</div>'
+        +'<div class="r2" style="margin-top:6px;"><button class="mini" onclick="copyP('+i+')">复制</button> <button class="mini" onclick="delP('+i+')">删除</button></div></div>';
+    });
+  }
+  box.innerHTML=h;
 }
 /* 7 捡漏雷达 */
 function b7(){
