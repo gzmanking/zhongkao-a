@@ -284,7 +284,7 @@ function b3(){
   if(!P.length){document.getElementById('b3').innerHTML=h+empty('本校 2026 年没有分到任何高中名额，第二批次三个志愿没有可填项。');return;}
   if(isNaN(S)||S<499){document.getElementById('b3').innerHTML=h+empty('先填分数（≥499），再选志愿。');return;}
   var R=rows(x).sort(function(a,b){return b.lo-a.lo;});
-  h+='<div class="foot" style="margin-top:0;">候选＝本校拿到名额的 '+P.length+' 所高中。全市 109 所里没给本校名额的不列——填了也录不到。</div>';
+  h+='<div class="foot" style="margin-top:0;">候选＝本校拿到名额的 '+P.length+' 所高中，下拉一律按 2026 校内线由高到低排（同线按名额多在前），没给定名额的 109 所里不列——填了也录不到。</div>';
   h+='<div class="info"><b>四条规则决定这一页怎么算</b><br>'
     +'① <b>校内竞争</b>：名额分配不是全市排队，是你校拿到名额的考生在本校内部排，谁分数高谁先挑。<br>'
     +'② <b>只能填本校分到的校</b>：无论是否跨区，都只能填学籍所在学校分得的名额分配计划，所以候选只有 '+P.length+' 所。<br>'
@@ -510,7 +510,7 @@ function b6(){
       +'<br>想保住 '+h2.lo+' 这一档就用套 2；套 3 的价值是「一定进第二批次」，代价是录取校低一档。</div>';
   }
   /* 不可行说明 */
-  if((!h1||!h2||!h3)&&!highCase){
+  if((!h1||!h2||!h3)&&!highCase&&S>=minLo){
     var why=[];
     var bestP=0;A.forEach(function(r){if(r.p>bestP)bestP=r.p;});
     if(!h1){
