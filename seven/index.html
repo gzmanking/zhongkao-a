@@ -304,58 +304,83 @@ function b3(){
   sim3();
 }
 function sim3(){
-  var x=X,MB={};(BYL[x[1]]||[]).forEach(function(a){MB[HN[a[0]]]={lo:a[1],vil:a[2]};});
+  var x=X,MB={},QM={};(x[6]||[]).forEach(function(pp){QM[full(pp[0])]=pp[1];});
+  (BYL[x[1]]||[]).forEach(function(a){MB[HN[a[0]]]={lo:a[1],vil:a[2]};});
   var picks=[];
   [].forEach.call(document.querySelectorAll('.vsel'),function(s){
     var nm=s.value,pos=+s.getAttribute('data-i')+1;
     if(!nm){picks.push({pos:pos,skip:true});return;}
     var r=MB[nm];
-    if(!r){picks.push({pos:pos,nm:nm,lo:null,vil:null,st:'noline'});return;}
+    if(!r){picks.push({pos:pos,nm:nm,st:'noline'});return;}
     var st; if(r.lo>S) st='low'; else if(pos>r.vil) st='full'; else st='ok';
-    picks.push({pos:pos,nm:nm,lo:r.lo,vil:r.vil,st:st});
+    picks.push({pos:pos,nm:nm,lo:r.lo,vil:r.vil,q:QM[nm]||0,st:st,p:pAdj(hitP(S-r.lo),QM[nm]||0),p0:hitP(S-r.lo)});
   });
   var landed=null;picks.forEach(function(p){if(p.st==='ok'&&!landed)landed=p;});
-  var fei=picks.filter(function(p){return p.st==='full';}).length;
-  var h='<div class="sec"><b>结果</b><span>按 2026 校内线与末位志愿位</span></div>';
+  var eff=picks.filter(function(p){return p.st==='ok';}),fei=picks.filter(function(p){return p.st==='full';}),lowp=picks.filter(function(p){return p.st==='low';});
+  var comb=1;picks.forEach(function(p){if(p.st==='ok')comb*=(1-(p.p/100));else if(p.st==='low')comb*=(1-(p.p0/100));});
+  comb=Math.round((1-comb)*100);
+  var h='<div class="sec"><b>这套填法，会落到哪</b><span>按 2026 校内线与末位志愿位</span></div>';
   h+=picks.map(function(p){
-    if(p.skip)return '<div class="rec"><div class="r1"><div class="rn">第 '+p.pos+' 位 · 不填</div></div><div class="r2">空着不扣分，也不影响名额分配资格。</div></div>';
-    if(p.st==='noline')return '<div class="rec"><div class="r1"><div class="rn">第 '+p.pos+' 位 · '+esc(p.nm)+'</div><div class="rs" style="font-size:13px;color:var(--ink3);">无线</div></div><div class="r2">这所有名额，但你校 2026 没有它的录取记录，无法判定。</div></div>';
-    var txt={ok:'会录——校内线 '+p.lo+' ≤ '+S+' 分，且它认到第 '+p.vil+' 位',
-             low:'分数不足——校内线 '+p.lo+'，差 '+(p.lo-S)+' 分',
-             full:'位置已满——它只认到第 '+p.vil+' 位，你放在第 '+p.pos+' 位，这一票作废'}[p.st];
-    var cls={ok:'ok',low:'no',full:'mid'}[p.st];
+    if(p.skip)return '<div class="rec"><div class="r1"><div class="rn">第 '+p.pos+' 位 · 不填</div></div><div class="r2">这一位留空：不扣分，也不影响你的名额分配资格，但等于把一次机会扔掉。</div></div>';
+    if(p.st==='noline')return '<div class="rec"><div class="r1"><div class="rn">第 '+p.pos+' 位 · '+esc(p.nm)+'</div></div><div class="r2">这所校有你的名额，但你校 2026 没有人录到过它，没有校内线可对照——填它是盲填。</div></div>';
+    var d=S-p.lo,body='';
+    if(p.pos===1&&p.st==='ok'){
+      body='你 '+S+' 分，比这所校在你校 2026 的线高 <b>'+d+'</b> 分。这一位不靠运气：校内排在你前面、也想进这所校的人，只要把它的 <b>'+p.q+' 个名额</b>吃不满，你就进。按三年波动折算，把握 <b>'+p.p+'%</b>。';
+    }else if(p.pos===1&&p.st==='low'){
+      body='你 '+S+' 分，比这所校在你校 2026 的线低 <b>'+(-d)+'</b> 分。名额分配是校内排队，这 '+(-d)+' 分补不回来——只能指望今年报它的人比去年少，把线压下来。按三年年度波动（σ≈20 分）折算，线回落 '+(-d)+' 分以上的概率约 <b>'+p.p0+'%</b>，也就是这一位有 <b>'+(100-p.p0)+'%</b> 会空转。冲不是错，错在没有接住位。';
+    }else if(p.st==='full'){
+      body='这所校在你校 2026 是<b>第 '+p.vil+' 志愿就录满</b>的（末位志愿位＝'+p.vil+'）。你把它填在第 '+p.pos+' 位：投档走到第 '+p.pos+' 位时它已经满了，<b>分数够也进不去</b>——这一票作废。不是你分不够，是位置不对，这是名额分配里最常见的白填。';
+    }else if(p.st==='low'){
+      body='差 <b>'+(-d)+'</b> 分，而且它去年在你校认到第 '+p.vil+' 位才满。两个条件同时不满足：分数补不上，位置也未必轮得到，这一位基本无效。';
+    }else{
+      body='你高出 <b>'+d+'</b> 分，且它去年在你校是第 '+p.vil+' 志愿才录满的——说明真的有人第一志愿没填它、在第 '+p.pos+' 位接住了。名额 '+p.q+' 个，把握 <b>'+p.p+'%</b>，这一位是实的。';
+    }
+    var tag=p.st==='ok'?'<span class="tag g">有效</span>':(p.st==='full'?'<span class="tag r">废票</span>':'<span class="tag r">大概率空转</span>');
     return '<div class="rec"><div class="r1"><div class="rn">第 '+p.pos+' 位 · '+esc(p.nm)+'</div><div class="rs">'+p.lo+'</div></div>'
-      +'<div class="vd '+cls+'">'+txt+'</div></div>';
+      +'<div class="r2">'+tag+'</div><div class="r2" style="margin-top:6px;line-height:1.75;">'+body+'</div></div>';
   }).join('');
-  h+='<div class="info"><b>落到第 '+(landed?landed.pos:'—')+' 位</b>'
-    +(landed?'（'+esc(landed.nm)+'，校内线 '+landed.lo+'）':'（按这套排序，一位都成不了）')
-    +'<br>这套排序里有 <b style="color:var(--red);">'+fei+'</b> 张废票：位置排在该校认到的位次之后，填了等于没填。'
-    +'<br>名额分配是校内竞争，一旦被前面志愿录取，就不再参加后续投档——第 1 位不要放「录了也不想去」的校。</div>';
-  var MB2={};(BYL[x[1]]||[]).forEach(function(a){MB2[HN[a[0]]]={lo:a[1],vil:a[2]};});
-  var QM={};(x[6]||[]).forEach(function(pp){QM[full(pp[0])]=pp[1];});
-  var lst=Object.keys(MB2).map(function(nm){var r=MB2[nm],q=QM[nm]||0;return {n:nm,lo:r.lo,vil:r.vil,q:q,p:pAdj(hitP(S-r.lo),q)};})
-    .sort(function(a,b){return b.lo-a.lo;});
-  var v2all=lst.filter(function(r){return r.vil>=2;});
-  var v2=v2all.filter(function(r){return r.p>=40;}),v2hi=v2all.filter(function(r){return r.p<40;});
-  var v3=lst.filter(function(r){return r.vil>=3;}),v1=lst.filter(function(r){return r.vil===1;});
-  function med(a){if(!a.length)return 0;var b=a.map(function(x){return x.lo;}).sort(function(p,q){return p-q;});return b[Math.floor(b.length/2)];}
-  h+='<div class="sec"><b>你这 '+lst.length+' 所名额校，分别能放在第几位</b><span>按 2026 末位志愿位</span></div>';
-  h+='<div class="foot" style="margin-top:0;margin-bottom:8px;">✓＝这一位填它还有机会；✗＝它去年在这一位之前就录满，填了是废票。</div>';
-  h+='<table><tr><th>高中</th><th style="width:44px;">线</th><th style="width:44px;">名额</th><th style="width:34px;">第1</th><th style="width:34px;">第2</th><th style="width:34px;">第3</th></tr>';
-  h+=lst.map(function(r){return '<tr><td>'+esc(r.n)+'</td><td class="n1">'+r.lo+'</td><td>'+r.q+'</td>'
-    +'<td style="text-align:center;">✓</td>'
-    +'<td style="text-align:center;">'+(r.vil>=2?'<b style="color:var(--grn);">✓</b>':'<span style="color:#c33;">✗</span>')+'</td>'
-    +'<td style="text-align:center;">'+(r.vil>=3?'<b style="color:var(--grn);">✓</b>':'<span style="color:#c33;">✗</span>')+'</td></tr>';}).join('');
-  h+='</table>';
-  h+='<div class="info"><b>这张表买的是什么</b><br>'
-    +'· <b>只能放第 1 位的 '+v1.length+' 所</b>（占 '+Math.round(v1.length/lst.length*100)+'%）：2026 年在你们学校第 1 志愿就录满，第 2、3 位填它们一律作废。'
-    +'这些校的中位线是 <b>'+med(v1)+'</b> 分。<br>'
-    +'· <b>第 2 位能用、而且你够得着的 '+v2.length+' 所</b>：'+v2.map(function(r){return esc(r.n)+'（'+r.lo+'，'+r.q+' 个名额，把握 '+r.p+'%）';}).join('、')
-    +(v2.length?'。这批的中位线是 <b>'+med(v2)+'</b> 分。':'')+'<br>'
-    +(v2hi.length?'　　—— 另有 '+v2hi.length+' 所也认第 2 位（'+v2hi.map(function(r){return esc(r.n)+' '+r.lo;}).slice(0,4).join('、')+(v2hi.length>4?' 等':'')+'），但线高出你太多，放第 2 位也进不来。<br>':'')
-    +'· <b>第 3 位还能用的 '+v3.length+' 所</b>：'+(v3.length?v3.map(function(r){return esc(r.n)+'（'+r.lo+'）';}).join('、'):'没有')+'——所以第 3 位多数只能空着。'
-    +'<br>结论：<b>第 2 位不是"再来一所更好的"，而是"只能从这 '+v2.length+' 所里挑"</b>。把第 2 位填给只能放第 1 位的校，等于这一位不填。</div>';
+  var say;
+  if(landed){
+    say='<b>落到第 '+landed.pos+' 位</b>（'+esc(landed.nm)+'，校内线 '+landed.lo+'）。投档按顺序走：前面的没录满就录，录了后面自动失效。这一套的真实胜率约 <b>'+comb+'%</b>。';
+  }else{
+    say='<b>三位全落空</b>。按这套填，第二批次名额分配等于主动放弃，直接进第三批次统招——第三批次是全市排队，没有「校内名额」这层保护，'+S+' 分能进的校通常比这里低一档。';
+  }
+  h+='<div class="info"><b>这套的实际结果</b><br>'+say
+    +'<br>有效票 <b>'+eff.length+'</b> 张 · 废票 <b style="color:var(--red);">'+fei.length+'</b> 张 · 需降线才成立 <b>'+lowp.length+'</b> 张。'+(fei.length?'废票的意思是：哪怕你考出 '+S+' 分，这一格也没有任何作用。':'')+'</div>';
+  var reps=[];
+  picks.forEach(function(p){
+    if(p.st!=='full'&&p.st!=='low')return;
+    var alt=null;
+    (x[6]||[]).forEach(function(pp){
+      var nm=full(pp[0]),r=MB[nm];if(!r)return;
+      if(r.vil<p.pos||r.lo>S)return;
+      var dup=false;picks.forEach(function(q){if(q.nm===nm)dup=true;});
+      if(dup)return;
+      var cand={nm:nm,lo:r.lo,vil:r.vil,q:pp[1],p:pAdj(hitP(S-r.lo),pp[1])};
+      if(!alt||cand.lo>alt.lo)alt=cand;
+    });
+    if(alt)reps.push({pos:p.pos,cur:p.nm,alt:alt});
+  });
+  if(reps.length){
+    var lines=[];reps.forEach(function(r){
+      lines.push('第 '+r.pos+' 位：把「'+esc(r.cur)+'」换成 <b>'+esc(r.alt.nm)+'</b>（'+r.alt.lo+' 分，名额 '+r.alt.q+' 个，认到第 '+r.alt.vil+' 位，把握 '+r.alt.p+'%）——它去年确实在第 '+r.pos+' 位录过人，你放这里才有效。');
+    });
+    h+='<div class="info"><b>怎么改才不白填</b><br>'+lines.join('<br>')
+      +'<br><button class="dbtn" style="margin-top:8px;background:var(--navy);color:#FFF8EC;border:0;padding:8px 16px;" onclick="fix3()">按这个改，重算一遍</button></div>';
+    window._FIX=reps;
+  }else if(fei.length===0&&lowp.length<=1){
+    h+='<div class="info"><b>这套排序本身是干净的</b><br>没有废票：每一位都放在「该校去年确实还空着」的位置上。剩下的只是概率问题，不是填错。</div>';
+  }
+  h+='<div class="foot" style="margin-top:10px;">术语速查：<b>末位志愿位</b>＝这所校在你校录到第几志愿才录满，数字越小越「只认第一志愿」；<b>空转</b>＝这一位填了但投档时它已录满，等于没填；<b>校内线</b>＝这所校在你校 2026 录取的最后一名分数，不是全市统招线。</div>';
   document.getElementById('vres').innerHTML=h;
+}
+function fix3(){
+  var reps=window._FIX||[];
+  reps.forEach(function(r){
+    var sel=document.querySelector('.vsel[data-i="'+(r.pos-1)+'"]');
+    if(sel){sel.value=r.alt.nm;}
+  });
+  sim3();
 }
 
 /* 4 按高中查 */
