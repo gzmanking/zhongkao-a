@@ -243,7 +243,7 @@ function sim3(){
     if(!nm){picks.push({pos:pos,skip:true});return;}
     var r=MB[nm];
     if(!r){picks.push({pos:pos,nm:nm,lo:null,vil:null,st:'noline'});return;}
-    var st; if(r.lo>S) st='low'; else if(r.vil>pos) st='full'; else st='ok';
+    var st; if(r.lo>S) st='low'; else if(pos>r.vil) st='full'; else st='ok';
     picks.push({pos:pos,nm:nm,lo:r.lo,vil:r.vil,st:st});
   });
   var landed=null;picks.forEach(function(p){if(p.st==='ok'&&!landed)landed=p;});
@@ -328,29 +328,42 @@ function b6(){
   var plans=[
     {k:'甲 · 冒一档',d:'第 1 位放「中」档里最高线，赌今年不涨',f:function(c){return c.p>=50&&c.p<80;}},
     {k:'乙 · 压线稳',d:'第 1 位放能录且最稳的最高线',f:function(c){return c.p>=80;}},
-    {k:'丙 · 保底',d:'第 1 位直接放把握最大的那所',f:function(c){return true;}}
+    {k:'丙 · 保底',d:'第 1 位直接放把握最大的那所',f:function(c){return true;},s:'p'}
   ];
   h+='<div class="info"><b>底盘</b>：'+x[3]+' 名符合资格考生 · '+x[5]+' 个名额 · '+x[6].length+' 所高中给名额'
     +(x[3]>0?' · 平均 <b>'+(x[3]/x[5]).toFixed(1)+'</b> 人抢 1 个':'')+'</div>';
   plans.forEach(function(pl){
     var used=[],cells=[];
+    function pick(pos,pref){
+      var pool=cand.filter(function(c){return c.vil>=pos&&used.indexOf(c.n)<0;});
+      if(!pool.length)return null;
+      var p1=pref?pool.filter(pref):[];
+      var sel=p1.length?p1.slice().sort(function(a,b){return b.lo-a.lo;})[0]
+                          :pool.slice().sort(function(a,b){return b.p-a.p;})[0];
+      return sel||null;
+    }
     for(var pos=1;pos<=3;pos++){
-      var out=cand.filter(function(c){return c.vil<=pos&&used.indexOf(c.n)<0&&(pos>1||pl.f(c));});
-      out.sort(function(a,b){return b.lo-a.lo;});
-      var c=out[0]||null;
+      var c;
+      if(pos===1){
+        var g=cand.filter(pl.f);
+        g.sort(pl.s==='p'?function(a,b){return b.p-a.p;}:function(a,b){return b.lo-a.lo;});
+        c=g[0]||cand.slice().sort(function(a,b){return b.p-a.p;})[0];
+      }else{
+        c=pick(pos,function(x2){return x2.p>=80;});
+      }
       if(c)used.push(c.n);
-      cells.push({pos:pos,c:c});
+      cells.push({pos:pos,c:c||null});
     }
     h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+'</span></div>';
     h+=cells.map(function(cell){
-      if(!cell.c)return '<div class="rec"><div class="r1"><div class="rn">第 '+cell.pos+' 位 · 不填</div></div><div class="r2">本校没有能放到这一位的校，空着不扣分。</div></div>';
+      if(!cell.c)return '<div class="rec"><div class="r1"><div class="rn">第 '+cell.pos+' 位 · 不填</div></div><div class="r2">你校去年的名额校都在第 1 志愿就录满，这一位没有能接的校——不是不想填，是填了也轮不到你。留空不扣分。</div></div>';
       var c=cell.c;
       return '<div class="rec"><div class="r1"><div class="rn">第 '+cell.pos+' 位 · '+esc(c.n)+'</div><div class="rs">'+c.lo+'</div></div>'
         +'<div class="r2">高出 '+(S-c.lo)+' 分 · 把握 '+c.p+'% · 它认到第 '+c.vil+' 位'
         +'<span class="tag '+(c.p>=80?'g':(c.p>=50?'':'r'))+'">'+(c.p>=80?'稳':(c.p>=50?'中':'险'))+'</span></div></div>';
     }).join('');
-    var last=cells.filter(function(c){return c.c;}).pop();
-    h+='<div class="foot" style="margin-top:0;">这套的落点：第 '+(last?last.pos:'—')+' 位（'+(last?esc(last.c.n):'无')+'）。</div>';
+    var first=cells.filter(function(c){return c.c;})[0];
+    h+='<div class="foot" style="margin-top:0;">这套的落点：第 '+(first?first.pos:'—')+' 位（'+(first?esc(first.c.n):'无')+'）。</div>';
   });
   h+='<div class="warn" style="margin-top:12px;">名额分配一旦被前面志愿录取，就不再参加后续投档。第 1 位别放「录了也不想去」的校；第 3 位在本校多半只是形式票。</div>';
   document.getElementById('b6').innerHTML=h;
