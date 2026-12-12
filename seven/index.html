@@ -183,7 +183,9 @@ function erf(x){var s=Math.sign(x),a=Math.abs(x),t=1/(1+0.3275911*a);
  var y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-a*a);return s*y;}
 function hitP(d){var z=(d-2.5)/20.2;return Math.max(1,Math.min(99,Math.round(100*0.5*(1+erf(z/Math.sqrt(2))))));}
 function full(ab){return AL[ab]||ab;}
-function pool(x){return x[6].slice().sort(function(a,b){return b[1]-a[1];});}
+function pool(x){var MB={};(BYL[x[1]]||[]).forEach(function(a){MB[HN[a[0]]]=a[1];});
+  return x[6].slice().sort(function(a,b){var la=MB[full(a[0])],lb=MB[full(b[0])];
+    la=(la==null?-1:la);lb=(lb==null?-1:lb);if(lb!==la)return lb-la;return b[1]-a[1];});}
 function rows(x){return (BYL[x[1]]||[]).map(function(a){return {n:HN[a[0]],lo:a[1],vil:a[2]};});}
 function cityQ(x){var s=0;pool(x).forEach(function(p){if(HLV[full(p[0])]==='省市属')s+=p[1];});return s;}
 function zeroList(x){return ZC[x[1]]||[];}
@@ -446,61 +448,102 @@ function b6(){
   if(isNaN(S)||S<499){document.getElementById('b6').innerHTML=h+empty('先填分数（≥499）才出方案。');return;}
   var A=R.map(function(r){var q=qOf(x,r.n),p0=hitP(S-r.lo);return {n:r.n,lo:r.lo,vil:r.vil,q:q,p0:p0,p:pAdj(p0,q)};});
   var cum=0,RN={};A.forEach(function(c){cum+=c.q;RN[c.n]=cum;});
-  var used=[],picks=[];
-  function pick(lo,hi,mv,mq){
-    var c=A.filter(function(r){return r.p>=lo&&r.p<=hi&&r.vil>=mv&&used.indexOf(r.n)<0&&(mq?r.q>=mq:true);});
+  var maxLo=A[0].lo,minLo=A[A.length-1].lo;
+  var used=[];
+  function pick(lo,hi,mv,mq,capLo){
+    var c=A.filter(function(r){return r.p>=lo&&r.p<=hi&&r.vil>=mv&&used.indexOf(r.n)<0
+      &&(mq?r.q>=mq:true)&&(capLo!=null?r.lo<=capLo:true);});
     c.sort(function(a,b){return b.lo-a.lo;});
     return c[0]||null;
   }
-  function plan(w1,t2,t3,mq){
-    used=[];var out={};
-    out.p1=pick(w1[0],w1[1],1,mq)||pick(w1[0],w1[1],1)||pick(5,Math.min(w1[0]-1,99),1);
-    if(out.p1)used.push(out.p1.n);
-    out.p2=pick(t2,100,2);
-    if(out.p2)used.push(out.p2.n);
-    out.p3=pick(t3,100,3);
-    return out;
-  }
-  var P1=plan([25,45],85,95,3),P2=plan([80,100],88,95,10),P3=plan([90,100],90,90,10);
+  function mk(p1r,p2r,p3r){return {p1:p1r,p2:p2r,p3:p3r};}
+  /* 套1 冲高：25–45%，名额≥3；无则判“无冲档” */
+  used=[];var s1=null;
+  (function(){var c=A.filter(function(r){return r.lo>S&&r.lo<=S+12&&r.q>=3;});c.sort(function(a,b){return b.lo-a.lo;});s1=c[0]||null;
+    if(!s1){var c2=A.filter(function(r){return r.lo>S;});c2.sort(function(a,b){return b.p-a.p;});if(c2.length&&c2[0].p>=10)s1=c2[0];}})();
+  if(s1)used.push(s1.n);
+  var s2=s1?pick(85,100,2,3):null; if(s2)used.push(s2.n);
+  var s3=s1?pick(95,100,3,1):null;
+  var P1=mk(s1,s2,s3);
+  /* 套2 稳：≥80%，名额≥10；无则判“无稳档” */
+  used=[];var z1=pick(80,100,1,10)||pick(80,100,1);
+  if(z1)used.push(z1.n);
+  var z2=z1?pick(88,100,2,3):null; if(z2)used.push(z2.n);
+  var z3=z1?pick(95,100,3,1):null;
+  var P2=mk(z1,z2,z3);
+  /* 套3 保：≥90% 且不高于稳档，名额≥10；无则降至 85% */
+  used=[];var cap=z1?z1.lo:null;
+  var b1=pick(90,100,1,10,cap)||pick(90,100,1,null,cap)||pick(85,100,1,null,cap);
+  if(b1)used.push(b1.n);
+  var b2=b1?pick(90,100,2,3):null; if(b2)used.push(b2.n);
+  var b3=b1?pick(90,100,3,1):null;
+  var P3=mk(b1,b2,b3);
   var h1=P1.p1,h2=P2.p1,h3=P3.p1;
+  var highCase=(S>=maxLo-5&&S>maxLo-5);
+  if(highCase){h1=null;h3=null;}
+  var highInfo='';
+  if(highCase){highInfo='<div class="info"><b>你已接近/超出你校池子的上限</b><br>你 '+S+' 分，比池里最高的一条线（'+maxLo+' 分，'+(A[0]?esc(A[0].n):'')+'）还'+(S>=maxLo?'高 '+(S-maxLo)+' 分':'持平')+'。'
+    +'这个区间里「冲 / 稳 / 保」的区分已经没有意义——你想去的校基本都进得去，真正要挑的是「名额多、录取稳、你想去」这三件事。'
+    +'所以下面只给一套排序：第 1 位放名额最多、线最高的校，第 2、3 位按「去年认到第几位」接住。'+'</div>';}
+
   h+='<div class="info"><b>底盘</b>：'+x[3]+' 名符合资格考生 · '+x[5]+' 个名额 · '+x[6].length+' 所高中给名额'
-    +(x[3]>0?' · 平均 <b>'+(x[3]/x[5]).toFixed(1)+'</b> 人抢 1 个':'')+'　—— 名额分配是你校内部排名，不是你跟全市比。</div>';
-  h+='<div class="info">三套不是三个志愿，是<b>三份备选志愿表</b>，第 1 位只能填一所。三套的差别只看一处：<b>第 1 位要不要押一所你还不一定够得着的校</b>。'
-    +'押 → 套 1；不押、拿你能过的最高校 → 套 2；连第 1 位也要九成以上落袋 → 套 3。</div>';
+    +(x[3]>0?' · 平均 <b>'+(x[3]/x[5]).toFixed(1)+'</b> 人抢 1 个':'')+'　—— 名额分配是你校内部排名，不是你跟全市比。'
+    +'<br>你校 2026 的校内线区间是 <b>'+minLo+'–'+maxLo+'</b> 分。同一个分数，能不能成立「冲 / 稳 / 保」三档，取决于你落在区间的哪一段。</div>';
+  h+=highInfo;
+  /* 对照表 */
   h+='<div class="sec"><b>三套的第一位对照</b><span>同一分数，三种下注方式</span></div>';
   h+='<table><tr><th>套</th><th>第 1 位</th><th style="width:52px;">线</th><th style="width:56px;">把握</th><th>这一位的性质</th></tr>';
-  h+=[['套 1 冲高',h1,'押上限：线在你之上，赢面不到一半'],['套 2 主攻',h2,'八成以上能拿下的最高校，本套是主选'],['套 3 保底',h3,'九成以上且名额尽量多，先上岸，放弃上限']]
-    .map(function(t){var c=t[1];return '<tr><td>'+t[0]+'</td><td>'+esc(c?c.n:'无')+'</td><td class="n1">'+(c?c.lo:'—')+'</td><td>'+(c?c.p+'%':'—')+'</td><td style="font-size:12.5px;color:var(--ink2);">'+t[2]+'</td></tr>';}).join('');
+  var trows=[['套 1 冲高',h1,'押上限：线在你之上，赢面不到一半'],
+             ['套 2 主攻',h2,'八成以上能拿下的最高校，本套是主选'],
+             ['套 3 保底',h3,'九成以上、名额尽量多，先上岸，放弃上限']];
+  h+=trows.map(function(t){var c=t[1];
+    return '<tr><td>'+t[0]+'</td><td>'+(c?esc(c.n):'<span style="color:#c33;">这一档在你这个分数上不成立</span>')+'</td><td class="n1">'+(c?c.lo:'—')+'</td><td>'+(c?c.p+'%':'—')+'</td><td style="font-size:12.5px;color:var(--ink2);">'+(c?t[2]:'见下方说明')+'</td></tr>';}).join('');
   h+='</table>';
   if(h1&&h2){
-    var dd=h2.lo-h1.lo;
     h+='<div class="info"><b>套 1 和套 2 的区别在哪</b><br>同一个分数，套 1 的第 1 位（'+esc(h1.n)+'，'+h1.lo+' 分，把握 '+h1.p+'%）是「赌它降线」，套 2 的第 1 位（'+esc(h2.n)+'，'+h2.lo+' 分，把握 '+h2.p+'%）是「线本来就够」。'
-      +'两者差 <b>'+Math.abs(dd)+' 分</b>、把握差 <b>'+(h2.p-h1.p)+' 个百分点</b>——这就是「冲」和「稳」的全部区别，不是两个算法，是同一个池子里换了一档下注。</div>';
+      +'两者差 <b>'+Math.abs(h2.lo-h1.lo)+' 分</b>、把握差 <b>'+(h2.p-h1.p)+' 个百分点</b>——这就是「冲」和「稳」的全部区别，不是两个算法，是同一个池子里换了一档下注。</div>';
   }
-  var b95=A.filter(function(r){return r.p>=95;});b95.sort(function(a,b){return b.lo-a.lo;});
-  if(b95.length&&h3&&b95[0].lo<h3.lo+1){}
-  if(h2&&h3){
-    var drop=h2.lo-h3.lo;
-    h+='<div class="info"><b>保底档凭什么这样定</b><br>'
-      +'保底不是「线越低越好」，是「大概率落袋 + 名额还够分」。你校 2026 只拿到 '+x[6].length+' 所高中的名额，池子就这么大：九成以上、名额尽量多的校里，线最高的就是 <b>'+h3.lo+'</b>（'+esc(h3.n)+'，'+h3.p+'%，'+h3.q+' 个名额）。'
-      +'<br>'+h2.lo+' 分那所（'+esc(h2.n)+'）只有 '+h2.p+'%，它属于「稳」这一档；真要 95% 以上、第 1 位只能落到 '+(b95.length?b95[0].lo+' 分（'+esc(b95[0].n)+'，'+b95[0].p+'%）':'更低处')+'——那不是「保底」，是把上限整块扔掉。'
-      +'<br>所以：想保住 '+h2.lo+' 这一档就用套 2；套 3 的价值是「一定进第二批次」，代价是录取校低一档。'+'</div>';
+  if(h2&&h3&&h3.lo<h2.lo){
+    h+='<div class="info"><b>保底档凭什么这样定</b><br>保底不是「线越低越好」，是「大概率落袋 + 名额还够分」。你校 2026 只拿到 '+x[6].length+' 所高中的名额，'
+      +'九成以上、名额尽量多的校里，线最高的就是 <b>'+h3.lo+'</b>（'+esc(h3.n)+'，'+h3.p+'%，'+h3.q+' 个名额）。'
+      +'<br>'+h2.lo+' 分那所（'+esc(h2.n)+'）只有 '+h2.p+'%，属于「稳」不属于「保」——不是系统跳过七中/三中不选，是它的把握够不上保底那一档。'
+      +'<br>想保住 '+h2.lo+' 这一档就用套 2；套 3 的价值是「一定进第二批次」，代价是录取校低一档。</div>';
+  }
+  /* 不可行说明 */
+  if((!h1||!h2||!h3)&&!highCase){
+    var why=[];
+    var bestP=0;A.forEach(function(r){if(r.p>bestP)bestP=r.p;});
+    if(!h1){
+      if(S>=maxLo){why.push('<b>没有冲档</b>：你 '+S+' 分已经高于你校池子里所有高中的线（最高 '+maxLo+' 分），再往上没有可押的校——你这个分数在你校属于「想上哪所都能上」，套 1 没有意义。');}
+      else if(bestP<10){why.push('<b>没有冲档</b>：你的分压在池底。池里最接近的一所（'+minLo+' 分）把握也只有 '+hitP(S-minLo)+'%，离 25% 的门槛还差一截——这个分数谈「冲」没有意义，先把保底站住。');}
+      else{why.push('<b>没有冲档</b>：池里离你最近的校也要差 12 分以上，中间是断档——要么你全够得着，要么全都够不着，没有「差一点点」可押的校。');}
+    }
+    if(!h2)why.push('<b>没有稳档</b>：你 '+S+' 分在你校池子里，最高的一所把握也只有 '+bestP+'%，够不上八成。这说明你的分数压在池子底部，名额分配对你基本没得挑，把精力放到第三批次统招更实际。');
+    if(!h3)why.push('<b>没有保底档</b>：'+(h2?'你校池子里没有一所「九成以上、且不高于稳档 '+h2.lo+' 分」的校——比稳档更保的校在你校不存在，保底只能靠第 2、第 3 位接':'连稳档都立不起来，自然也没有「比稳更保」的一档。'));
+    h+='<div class="warn"><b>为什么有一档是空的</b><br>'+why.join('<br>')+'</div>';
+  }
+  if(!h1&&!h2&&!h3&&S<minLo){
+    h+='<div class="warn"><b>你 '+S+' 分，低于你校池子里最低的一条线（'+minLo+' 分，'+(A[A.length-1]?esc(A[A.length-1].n):'')+'）</b>，差 <b>'+(minLo-S)+'</b> 分。'
+      +'这一届名额分配给不了你任何可填的校——不是算法挑不出来，是三条线全在你分之上。'
+      +'<br>要真用上名额分配，2027 的目标只有一个：把分数抬到 '+minLo+' 以上（你校 191 个名额，够线的人按校内排名拿，够线之后线低的校（'+minLo+'–'+Math.min(minLo+40,maxLo)+' 分）才是你的战场）。'
+      +'<br>现在这份诊断的价值是：先知道缺口是 '+(minLo-S)+' 分，而不是盲目去冲一所根本填不进的校。</div>';
   }
   var plans=[
     {k:'套 1 · 冲高',d:'第 1 位押一所线在你之上的校，后两位接得住',
      es:'第 1 位买一张「今年线降 5–12 分」的彩票。这一位大概率落空，真正的兜底在第 2、3 位。适合愿意用第一志愿空转换更高上限的人。',
      rk:'这一位大概率废掉——只有该校今年报考人数明显减少才可能进。你校排在你前面的人若扎堆报它，这一位完全是白填。万一真降线录了，你也失去后面两档的选择。',
-     o:P1},
+     o:P1,need:true},
     {k:'套 2 · 主攻（稳）',d:'第 1 位放你能过的最高校，这是大概率拿下的那套',
      es:'第 1 位放「线在你之下、且是这类校里最高」的那所。这一位是真有可能拿下的，成败只取决于你校排在你前面的人有没有也填它。',
      rk:'风险是「同层挤压」：线差 25 分内的校，往往有一批和你分数接近的人一起填，实际录取分可能比去年抬 3–5 分。你校名额越少，挤压越明显。',
-     o:P2},
+     o:P2,need:true},
     {k:'套 3 · 保底',d:'第 1 位放九成以上、名额尽量多里线最高的那所',
-     es:'先保进第二批次。第 1 位放「九成以上落袋、名额尽量多」里线最高的那所，录取校会比你的上限低一档，但基本落袋。',
+     es:'先保进第二批次。第 1 位放「九成以上落袋、名额尽量多、且不高于稳档」里线最高的那所，录取校比你的上限低一档，但基本落袋。',
      rk:'代价是「录了就不想去」：名额分配一旦录取，后续第三批次不再投档，等于提前结束。想留第三批次机会的，这套不要用。',
-     o:P3}
+     o:P3,need:true}
   ];
   plans.forEach(function(pl){
+    if(!pl.o.p1)return;
     var cells=[[1,pl.o.p1],[2,pl.o.p2],[3,pl.o.p3]];
     h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+'</span></div>';
     h+='<div class="info" style="margin:0 0 8px;"><b>这套的实质</b>　'+pl.es+'</div>';
@@ -508,11 +551,9 @@ function b6(){
       var pos=cell[0],c=cell[1];
       if(!c){
         return '<div class="rec"><div class="r1"><div class="rn">第 '+pos+' 位 · 不填</div></div><div class="r2">'
-          +(pos===1?'没有可填：你校池子里没有把握 ≥'+ (pl.o===P3?95:25) +'% 的校。':'你校 2026 没有「认到第 '+pos+' 位还没录满」且把握够的校——这一位填谁都是废票，留空不扣分。')
-          +'</div></div>';
+          +'你校 2026 没有「认到第 '+pos+' 位、还没录满」且把握够的校——这一位填谁都是废票，留空不扣分。</div></div>';
       }
-      var d=S-c.lo,rel=d>=0?('高出 '+d+' 分'):('差 '+(-d)+' 分');
-      var why;
+      var d=S-c.lo,rel=d>=0?('高出 '+d+' 分'):('差 '+(-d)+' 分'),why;
       if(pos===1){why=(pl.o===P1?'押上限：它在你分之上，只有降线才进':(pl.o===P3?'九成以上落袋，这类里线最高':'线在你之下，是能拿下里最高的一所'));}
       else if(pos===2){why='它去年认到第 2 位——第 2 位只能在这些校里挑';}
       else{why='它去年认到第 3 位——第 3 位能用的极少，所以更值钱';}
@@ -526,10 +567,9 @@ function b6(){
     h+='<div class="info" style="margin:0 0 4px;"><b>代价与风险</b>　'+pl.rk+'</div>';
   });
   h+='<div class="info"><b>校内名次是这页真正的尺子</b><br>「校内约前 N 名」＝把你校 2026 各高中线从高到低排，累计名额到那所校的位置。'
-    +'你校 '+x[5]+' 个名额、'+x[3]+' 名资格考生，排进前 '+RN[A[Math.max(0,A.length-1)].n]+' 名之内的人，才有得挑。'
-    +'如果你知道自己校内排名，直接拿它对照——比分数差准得多。</div>';
+    +'你校 '+x[5]+' 个名额、'+x[3]+' 名资格考生——排进前 '+x[5]+' 名之内的人，才有得挑。知道自己校内排名，直接拿它对照，比分数差准得多。</div>';
   h+='<div class="info"><b>把握度怎么来的</b><br>用你分减去校内线的差值 Δ，按 P=Φ((Δ−2.5)/20.2) 折算：20.2 是 109 所高中三年年度波动的标准差，2.5 分是全市场平均抬升。'
-    +'所以差 0 分约 45%、高 20 分约 81%、高 40 分约 97%。这是按「线差」算的，真到录取还取决于你校内排在你前面的人填了谁，实际把握要比这个数低 2–4 个百分点。</div>';
+    +'所以差 0 分约 45%、高 20 分约 81%、高 40 分约 97%。名额少于 6 个的校再按名额扣 2–14 个百分点。这是按「线差 + 名额」算的，真到录取还取决于你校内排在你前面的人填了谁，实际把握比这个数低 2–4 个百分点。</div>';
   h+='<div class="info"><b>三套怎么挑</b><br>要上限 → 套 1（愿意赌第一志愿空转）；<b>要大概率拿下 → 套 2（默认主选）</b>；只求先上岸 → 套 3（放弃上限，基本落袋）。</div>';
   h+='<div class="warn" style="margin-top:12px;">名额分配一旦被前面志愿录取，就不再参加后续投档。冲的那套只在你愿意接受「线降了才进」时用；稳的那套才是大概率拿下的主选。</div>';
   document.getElementById('b6').innerHTML=h;
