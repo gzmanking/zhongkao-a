@@ -1083,7 +1083,7 @@ function b7(){
     }).join('');
     h+='</table>';
     if(R.best&&R.best.length){
-      h+='<div style="margin-top:14px;" class="tw"><table><tr><th>真宝漏点（前十）</th><th style="width:56px;">名额</th><th style="width:62px;">便宜</th></tr>';
+      h+='<div style="margin-top:14px;" class="tw"><table><tr><th>真宝漏点（按便宜幅度）</th><th style="width:56px;">名额</th><th style="width:62px;">便宜</th></tr>';
       h+=R.best.slice(0,6).map(function(t){return '<tr><td>'+esc(t[0].slice(0,12))+' → '+esc(t[1].replace('广州市','').slice(0,12))+'</td><td>'+t[2]+'</td><td><b style="color:var(--grn);">'+t[3]+' 分</b></td></tr>';}).join('');
       h+='</table></div>';
     }
