@@ -318,7 +318,7 @@ function sim3(){
   var landed=null;picks.forEach(function(p){if(p.st==='ok'&&!landed)landed=p;});
   var eff=picks.filter(function(p){return p.st==='ok';}),fei=picks.filter(function(p){return p.st==='full';}),lowp=picks.filter(function(p){return p.st==='low';});
   var comb=1;picks.forEach(function(p){if(p.st==='ok')comb*=(1-(p.p/100));else if(p.st==='low')comb*=(1-(p.p0/100));});
-  comb=Math.round((1-comb)*100);
+  comb=Math.min(99,Math.round((1-comb)*100));
   var h='<div class="sec"><b>这套填法，会落到哪</b><span>按 2026 校内线与末位志愿位</span></div>';
   h+=picks.map(function(p){
     if(p.skip)return '<div class="rec"><div class="r1"><div class="rn">第 '+p.pos+' 位 · 不填</div></div><div class="r2">这一位留空：不扣分，也不影响你的名额分配资格，但等于把一次机会扔掉。</div></div>';
