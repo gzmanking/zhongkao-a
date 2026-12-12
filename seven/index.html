@@ -299,7 +299,7 @@ document.getElementById('score').oninput=function(){S=parseInt(this.value,10);cl
 function pick(){var n=document.getElementById('school').value;X=SC.find(function(x){return x[1]===n;});if(X)draw();}
 
 document.getElementById('tabs').onclick=function(e){
-  var t=e.target.getAttribute('data-t');if(!t)return;T=+t;
+  var el=e.target.closest?e.target.closest('.tab'):e.target;var t=el&&el.getAttribute('data-t');if(!t)return;T=+t;
   [].forEach.call(this.children,function(c){c.classList.toggle('on',c.getAttribute('data-t')===t);});
   for(var i=1;i<=7;i++)document.getElementById('p'+i).classList.toggle('hidden',i!==T);
   renderTab(T);prefetch();
