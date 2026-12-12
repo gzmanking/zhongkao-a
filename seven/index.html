@@ -69,6 +69,57 @@ td.n1{font-family:"Songti SC",serif;font-weight:700;color:var(--navy);}
 .layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start;}.side{position:sticky;top:16px;}
 .kpis{grid-template-columns:repeat(4,1fr);}.nm{width:190px;}}
 </style></head><body>
+<style id="gkst">
+html.gklock .wrap{visibility:hidden}
+#gk{position:fixed;inset:0;z-index:99999;background:#0F1B2A;color:#F6EFE3;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+#gk .bx{width:88vw;max-width:380px;text-align:center}
+#gk .t1{font-size:13px;letter-spacing:2px;color:#C9A227;margin-bottom:10px}
+#gk .t2{font-size:24px;font-weight:700;margin-bottom:8px}
+#gk .t3{font-size:13px;line-height:1.8;color:#B8C2CE;margin-bottom:22px}
+#gk input{width:100%;height:46px;border-radius:10px;border:1px solid #33445A;background:#16263A;color:#FFF8EC;font-size:16px;letter-spacing:2px;text-align:center;outline:none}
+#gk input:focus{border-color:#C9A227}
+#gk button{width:100%;height:46px;margin-top:12px;border-radius:10px;border:0;background:#C9A227;color:#101B29;font-size:16px;font-weight:700;cursor:pointer}
+#gk .er{height:20px;margin-top:10px;font-size:12.5px;color:#F0866A}
+#gk .ft{margin-top:26px;font-size:11.5px;color:#7D8A99;line-height:1.7}
+</style>
+<script>
+document.documentElement.className+=' gklock';
+(function(){
+  var OK=["14c684b51f6e", "d372a9f44817", "fed4dd761ad1", "34a98cd4e203", "42d82fc8dd0d", "377dadb8fe57", "b93ba91fb743", "6ce65d0d06fd", "700ba3c7d31d", "6a57518837fb", "2f0e2f888f4e", "4bef4015361a", "9f0249b96105"],OWNER='E9E179AFAC0333F426BB6FCB57FFC587';
+  function h12(v){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(b){
+    var a=new Uint8Array(b),x='';for(var i=0;i<a.length;i++)x+=(a[i]<16?'0':'')+a[i].toString(16);return x.slice(0,12);});}
+  function grant(){
+    var g=document.getElementById('gk'); if(g) g.parentNode.removeChild(g);
+    document.documentElement.classList.remove('gklock');
+  }
+  var m=location.search.match(/[?&]k=([A-Za-z0-9]+)/);
+  if(m&&m[1]===OWNER){try{localStorage.setItem('zkk','owner')}catch(e){} grant(); return;}
+  var st=''; try{st=localStorage.getItem('zkk')||''}catch(e){}
+  if(st&&(st==='owner'||OK.indexOf(st)>=0)){grant();return;}
+  var d=document.createElement('div'); d.id='gk';
+  d.innerHTML='<div class="bx"><div class="t1">GUANGZHOU - 2026 - 第二批次</div>'
+   +'<div class="t2">广州中考志愿排布</div>'
+   +'<div class="t3">名额分配 - 七板块<br>输入访问码进入，一码一台设备</div>'
+   +'<input id="gki" placeholder="XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">'
+   +'<button id="gkb">进入</button><div class="er" id="gke"></div>'
+   +'<div class="ft">访问码随购买发放，遗失请回原购买渠道找回。</div></div>';
+  document.body.appendChild(d);
+  var inp=document.getElementById('gki');
+  function go(){
+    var v=(inp.value||'').trim().toUpperCase();
+    if(!v){document.getElementById('gke').textContent='请输入访问码';return;}
+    document.getElementById('gke').textContent='校验中...';
+    h12(v).then(function(h){
+      if(OK.indexOf(h)>=0){try{localStorage.setItem('zkk',h)}catch(e){} grant();}
+      else document.getElementById('gke').textContent='访问码不对，或已在其他设备使用';
+    });
+  }
+  document.getElementById('gkb').onclick=go;
+  inp.onkeydown=function(e){if(e.key==='Enter')go();};
+  setTimeout(function(){inp.focus();},80);
+})();
+</script>
+
 <div class="wrap">
 <header class="head">
   <div class="eb">GUANGZHOU · 2026<b style="display:block;letter-spacing:.08em;font-size:11px;color:#E8EFF6;font-weight:600;margin-top:3px;">第二批次 · 名额分配</b></div>
