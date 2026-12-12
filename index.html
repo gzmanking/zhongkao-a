@@ -51,6 +51,11 @@ background:var(--paper);color:var(--ink);line-height:1.6;font-size:15px;}
 .rec .rs{font-family:"Songti SC",serif;font-size:16px;font-weight:700;color:var(--red);flex:0 0 auto;}
 .rec .r2{font-size:11px;color:#6B7885;margin-top:4px;line-height:1.8;}
 .r3{font-size:11px;color:#8A6A1F;margin-top:3px;line-height:1.7;background:#FBF5E4;border-radius:6px;padding:4px 8px;}
+.mini{font:inherit;font-size:12px;font-weight:600;padding:4px 11px;border:1px solid #C9D6E4;border-radius:7px;background:#F3F6FA;color:var(--navy);cursor:pointer;letter-spacing:.02em;}
+.mini:active{background:#EEF2F8;}
+.lnk{color:var(--navy);border-bottom:1px dotted #9FB2C8;cursor:pointer;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#12304F;color:#FFF8EC;font-size:12.5px;padding:9px 15px;border-radius:8px;opacity:0;transition:opacity .2s;z-index:99;pointer-events:none;}
+.toast.on{opacity:1;}
 .tag{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#EEF2F8;color:#3E5B82;border:1px solid #D8E0EC;margin-left:5px;vertical-align:1px;}
 .tag.g{background:#EDF5EF;color:var(--grn);border-color:#CEE3D6;}
 .tag.r{background:#FCEDEA;color:var(--red);border-color:#F0CFC9;}
@@ -507,10 +512,12 @@ function run4(pre){
       var seq=yrs.map(function(y){return y[1]?y[1]:null;});
       var vs=[y3[6],y3[4],y3[2]];
       var d1=S-y3[1];
-      var sameLevel=(vs[0]===vs[1]&&vs[1]===vs[2]);
+      var nz=vs.filter(function(v){return v>0;});
+      var sameLevel=(nz.length>=2&&nz.every(function(v){return v===nz[0];}));
+      var only1=(nz.length===1);
       var concl='三年线 '+yrs.map(function(y){return y[1]?y[1]:'—';}).join(' → ')+'，末位志愿位 '+yrs.filter(function(y){return y[2];}).map(function(y){return y[0]+'年第 '+y[2]+' 位';}).join('、')+'。'
-        +'<br>'+(sameLevel?'三年都认同一层：这所校在你们初中一直是同一批人先报满，位置稳定，按今年的层估明年基本不会偏。':'三年认的层不一样：某一年你校前面的人没报满，它才掉到第 2、3 志愿——这种校明年位置可能松动，也可能回弹，别把单年最低分当成它的真实门槛。')
-        +'<br>跨年原始分不能直接比高低（每年题难度不同），要看的是<b>这所校在你们初中是否连续录到同一层</b>。你 '+S+' 分，比它 2026 年的门口高 <b>'+d1+'</b> 分。';
+        +'<br>'+(only1?'这所校在你们初中只有一年有录取记录，看不出「是不是每年都认同一层」——只能按这一年的层估，别把它当成三年稳定的门槛。':(sameLevel?'三年都认同一层：这所校在你们初中一直是同一批人先报满，位置稳定，按今年的层估明年基本不会偏。':'三年认的层不一样：某一年你校前面的人没报满，它才掉到第 2、3 志愿——这种校明年位置可能松动，也可能回弹，别把单年最低分当成它的真实门槛。'))
+        +'<br>跨年原始分不能直接比高低（每年题难度不同），要看的是<b>这所校在你们初中是否连续录到同一层</b>。'+(y3[1]?('你 '+S+' 分，比它 2026 年的门口高 <b>'+d1+'</b> 分。'):'');
       hh+='<div id="yk4" style="margin-top:10px;border:1px solid #E8DFCF;border-radius:12px;background:#FFFDF7;padding:12px 14px;">'
         +'<div style="display:flex;justify-content:space-between;align-items:baseline;"><b style="font-size:14px;color:#1F3864;">'+esc(F)+'</b><span style="font-size:11px;color:#8A8F98;">'+yrs.length+' 年 · 在 '+esc(X[1])+'</span></div>'
         +'<div style="display:flex;gap:6px;margin:10px 0 0;">'+bars+'</div>'
@@ -604,8 +611,9 @@ function q4pick(n){
 }
 
 /* 6 推荐方案 */
+var PLANS={};
 function b6(){
-  var x=X,R=rows(x).sort(function(a,b){return b.lo-a.lo;});
+  PLANS={};var x=X,R=rows(x).sort(function(a,b){return b.lo-a.lo;});
   var h='<div class="step"><div class="num">7</div><h2>系统推荐方案</h2></div>';
   if(!R.length){document.getElementById('b6').innerHTML=h+empty('这所初中没有 2026 录取记录，无法生成方案。');return;}
   if(isNaN(S)||S<499){document.getElementById('b6').innerHTML=h+empty('先填分数（≥499）才出方案。');return;}
@@ -697,7 +705,7 @@ function b6(){
   }).join('');
   h+='</table>';
   h+='<div class="foot" style="margin-top:4px;">名额省分＝该校 2026 统招线 − 你的分。正数才是真赚（低分高录），负数表示这所校你统招本来就能进。</div>';
-  h+='<div class="info"><b>这不是个例</b><br>全市 449 所初中 × 59 个分数档共 26,491 个组合里，<b>69.8%</b> 的组合连一所「统招线高于自己分」的名额校都没有。名额分配只对卡在某一段分数上的人有用——它不是一个「多一层保护总是好事」的机制，用错了就是提前锁死自己。</div>';
+  h+='<div class="info"><b>这不是个例</b><br>全市 449 所初中、每校校内线上下各扩 30–40 分、1 分一档，共 <b>96,429</b> 个组合里，<b>58.8%</b> 的组合连一所「统招线高于自己分」的名额校都没有。名额分配只对卡在某一段分数上的人有用——它不是一个「多一层保护总是好事」的机制，用错了就是提前锁死自己。</div>';
   // B 线分带：你的分数落在哪一段，这一段的多数人该怎么填
   var bi=-1;BAND.forEach(function(b,i){if(S>=b[0]&&S<b[0]+30)bi=i;});
   if(S<480)bi=0;if(S>=810)bi=BAND.length-1;
@@ -828,7 +836,8 @@ function b6(){
       }
     }
     var cells=(pl.tag==='bao'&&!pl.o.p1)?[[1,null]]:[[1,pl.o.p1],[2,pl.o.p2],[3,pl.o.p3]];
-    h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+'</span></div>';
+    PLANS[pl.tag]={k:pl.k,d:pl.d,p1:pl.o.p1,p2:pl.o.p2,p3:pl.o.p3,xn:x[1],S:S};
+    h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+' <button class="mini" onclick="copySet(\''+pl.tag+'\')">复制这套</button></span></div>';
     h+='<div class="info" style="margin:0 0 8px;"><b>这一套在做什么</b>　'+es+'</div>';
     h+=cells.map(function(cell){
       var pos=cell[0],c=cell[1];
@@ -849,7 +858,7 @@ function b6(){
       if(c.p>=95)why+='；把握已经到顶，基本就是落袋';
       else if(c.q<6)why+='；名额只有 '+c.q+' 个，一次扎堆就抢光';
       var vtxt=(c.v==null)?'统招无（第四批次）':('统招 '+c.t+' · '+((c.v>0)?('名额省 '+c.v+' 分'):(c.v===0?'省分 0':('省分 '+c.v)))+((c.ins!=null)?(' · 防摔 +'+c.ins+' 分'):''));
-      return '<div class="rec"><div class="r1"><div class="rn">第 '+pos+' 位 · '+esc(c.n)+'</div><div class="rs">'+c.lo+'</div></div>'
+      return '<div class="rec"><div class="r1"><div class="rn">第 '+pos+' 位 · <span class="lnk" onclick="q4pick(\''+esc(c.n)+'\')">'+esc(c.n)+'</span></div><div class="rs">'+c.lo+'</div></div>'
         +'<div class="r2">'+rel+' · 名额 '+c.q+' 个 · 把握 <b>'+c.p+'%</b> · 认到第 '+c.vil+' 位 · 校内约前 '+RN[c.n]+' 名'
         +'<span class="tag '+(c.p>=80?'g':(c.p>=50?'':'r'))+'">'+(c.p>=80?'稳':(c.p>=50?'中':'冲'))+'</span></div>'
         +'<div class="r2" style="margin-top:4px;color:var(--ink2);">'+vtxt+'</div>'
@@ -869,6 +878,41 @@ function b6(){
   document.getElementById('b6').innerHTML=h;
 }
 
+function toast(t){var d=document.getElementById('tt');if(!d){d=document.createElement('div');d.id='tt';d.className='toast';document.body.appendChild(d);}d.textContent=t;d.classList.add('on');clearTimeout(window._tt);window._tt=setTimeout(function(){d.classList.remove('on');},1800);}
+function copyText(t){
+  var fb=function(){showCopy(t);};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast('已复制，去志愿填报表粘贴就行');},fb);
+  }else{
+    try{var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();var ok=document.execCommand('copy');document.body.removeChild(ta);if(ok){toast('已复制，去志愿填报表粘贴就行');return;}}catch(e){}
+    fb();
+  }
+}
+function showCopy(t){
+  var o=document.getElementById('cpbox');if(o)o.remove();
+  o=document.createElement('div');o.id='cpbox';
+  o.style.cssText='position:fixed;inset:0;background:rgba(18,48,79,.55);z-index:100;display:flex;align-items:flex-end;';
+  o.innerHTML='<div style="width:100%;background:#FFFDF7;border-radius:14px 14px 0 0;padding:14px 16px 18px;max-height:78vh;display:flex;flex-direction:column;">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><b style="font-size:13.5px;color:#12304F;">复制受限，手动全选复制</b>'
+   +'<button class="mini" onclick="document.getElementById(\'cpbox\').remove()">关闭</button></div>'
+   +'<div style="font-size:11.5px;color:#5A6675;margin-bottom:8px;">这台设备的浏览器没放开剪贴板权限。点下面的框全选（或长按选全选），再复制到备忘录／志愿表即可。</div>'
+   +'<textarea id="cptxt" readonly style="flex:1;min-height:220px;font:12.5px/1.7 inherit;color:#12304F;background:#FFF;border:1px solid #E3DCCC;border-radius:9px;padding:10px;resize:none;"></textarea></div>';
+  document.body.appendChild(o);
+  var ta=document.getElementById('cptxt');ta.value=t;ta.focus();ta.select();
+  ta.onclick=function(){ta.select();};
+}
+function copySet(tag){
+  var p=PLANS[tag];if(!p){toast('先选初中和分数');return;}
+  var L=['广州中考 · 第二批次（名额分配）志愿表','初中：'+p.xn,'预估分：'+p.S,'方案：'+p.k,''];
+  [[1,p.p1],[2,p.p2],[3,p.p3]].forEach(function(q){
+    var c=q[1];
+    if(!c){L.push('第 '+q[0]+' 志愿：留空');return;}
+    L.push('第 '+q[0]+' 志愿：'+c.n+'　校内线 '+c.lo+'　名额 '+c.q+' 个　把握 '+c.p+'%　认到第 '+c.vil+' 位');
+  });
+  L.push('');
+  L.push('说明：名额分配是校内竞争，分数是「你校录到的最低分」；一旦被前一位录取，后续志愿和第三批次都不再投档。本表按 2026 官方数据推算，不构成录取承诺。');
+  copyText(L.join('\n'));
+}
 /* 7 捡漏雷达 */
 function b7(){
   var x=X,P=pool(x),h='<div class="step"><div class="num">8</div><h2>捡漏雷达</h2></div>';
