@@ -525,9 +525,10 @@ function b6(){
   var cum=0,RN={};A.forEach(function(c){cum+=c.q;RN[c.n]=cum;});
   var maxLo=A[0].lo,minLo=A[A.length-1].lo;
   var used=[];
-  function pick(lo,hi,mv,mq,capLo){
+  function pick(lo,hi,mv,mq,capLo,prevLo){
     var c=A.filter(function(r){return r.p>=lo&&r.p<=hi&&r.vil>=mv&&used.indexOf(r.n)<0
-      &&(mq?r.q>=mq:true)&&(capLo!=null?r.lo<=capLo:true)&&((r.v!=null&&r.v>0)||(r.ins!=null&&r.ins>=15));});
+      &&(mq?r.q>=mq:true)&&(capLo!=null?r.lo<=capLo:true)&&(prevLo!=null?r.lo<=prevLo:true)
+      &&((r.v!=null&&r.v>0)||(r.ins!=null&&r.ins>=15));});
     c.sort(function(a,b){return (((b.v!=null&&b.v>0)?b.v:-999)-((a.v!=null&&a.v>0)?a.v:-999))||((b.ins||0)-(a.ins||0))||(b.p-a.p);});
     return c[0]||null;
   }
@@ -538,28 +539,36 @@ function b6(){
     var c=A.filter(function(r){return r.lo>S&&r.lo<=S+12&&r.q>=3&&eff(r);});c.sort(function(a,b){return b.lo-a.lo;});s1=c[0]||null;
     if(!s1){var c2=A.filter(function(r){return r.lo>S&&eff(r);});c2.sort(function(a,b){return b.p-a.p;});if(c2.length&&c2[0].p>=10)s1=c2[0];}})();
   if(s1)used.push(s1.n);
-  var s2=s1?pick(85,100,2,3):null; if(s2)used.push(s2.n);
-  var s3=s1?pick(95,100,3,1):null;
+  var s2=s1?pick(85,100,2,3,null,s1.lo):null; if(s2)used.push(s2.n);
+  var s3=s1?pick(95,100,3,1,null,(s2?s2.lo:s1.lo)):null;
   var P1=mk(s1,s2,s3);
   /* 套2 主攻：≥80%、名额≥10 优先 */
   used=[];
   var zc=A.filter(function(r){return r.p>=80&&r.lo<=S&&((r.v!=null&&r.v>0)||(r.ins!=null&&r.ins>=15));});
-  zc.sort(function(a,b){return (((b.v!=null&&b.v>0)?b.v:-999)-((a.v!=null&&a.v>0)?a.v:-999))||((b.ins||0)-(a.ins||0))||(b.p-a.p);});
-  var z1=zc.filter(function(r){return r.q>=10;})[0]||zc[0]||null;
+  zc.sort(function(a,b){return (((b.v!=null&&b.v>0)?b.v:-999)-((a.v!=null&&a.v>0)?a.v:-999))||((b.ins||0)-(a.ins||0))||((b.q>=10?1:0)-(a.q>=10?1:0))||(b.p-a.p);});
+  var z1=zc[0]||null;
   if(z1)used.push(z1.n);
-  var z2=z1?pick(88,100,2,3):null; if(z2)used.push(z2.n);
-  var z3=z1?pick(95,100,3,1):null;
+  var z2=z1?pick(88,100,2,3,null,z1.lo):null; if(z2)used.push(z2.n);
+  var z3=z1?pick(95,100,3,1,null,(z2?z2.lo:z1.lo)):null;
   var P2=mk(z1,z2,z3);
   /* 套3 保底：必须真降一档（比稳低≥6 分）、把握≥92%、且统招线高于你分（有增益） */
   used=[];var cap=(z1?z1.lo:null);
   var bser=A.filter(function(r){return r.p>=85&&r.q>=5
-      &&((r.v!=null&&r.v>0)||(r.ins!=null&&r.ins>=15))
+      &&(r.v!=null&&r.v>0)
       &&(cap==null||r.lo<=cap-6)&&(!z1||r.n!==z1.n);});
+  /* 没有省钱位时，留空；另算一张「保险备选」，不占推荐位 */
+  var altIns=null;
+  if(!bser.length){
+    var ca=A.filter(function(r){return r.p>=85&&r.q>=5&&r.ins!=null&&r.ins>=15
+      &&(cap==null||r.lo<=cap-6)&&(!z1||r.n!==z1.n);});
+    ca.sort(function(a,b){return (b.ins-a.ins)||(b.p-a.p);});
+    altIns=ca[0]||null;
+  }
   bser.sort(function(a,b){return (((b.v!=null&&b.v>0)?b.v:-999)-((a.v!=null&&a.v>0)?a.v:-999))||((b.ins||0)-(a.ins||0))||(b.p-a.p);});
   var b1=bser[0]||null;
   if(b1)used.push(b1.n);
-  var b2=b1?pick(85,100,2,3):null; if(b2)used.push(b2.n);
-  var b3=b1?pick(92,100,3,1):null;
+  var b2=b1?pick(85,100,2,3,null,b1.lo):null; if(b2)used.push(b2.n);
+  var b3=b1?pick(92,100,3,1,null,(b2?b2.lo:b1.lo)):null;
   var P3=mk(b1,b2,b3);
   var h1=P1.p1,h2=P2.p1,h3=P3.p1;
   var highCase=(S>=maxLo-5&&S>maxLo-5);
@@ -691,11 +700,11 @@ function b6(){
   var plans=[
     {tag:'chong',k:'套 1 · 冲高',d:'第 1 位押一所线在你之上的校，赌它今年降线；后两位负责接住',o:P1},
     {tag:'wen',k:'套 2 · 主攻（稳）',d:'第 1 位放你能过的最高校，这才是大概率拿下的那套',o:P2},
-    {tag:'bao',k:'套 3 · 保底',d:(h3&&h3.v>0?'真降一档、把握 85% 以上，且统招线还高于你分':'降一档、把握 85% 以上——买的是掉分底线，不是省分'),o:P3}
+    {tag:'bao',k:'套 3 · 保底',d:(h3?'降一档、把握 85% 以上，且统招线还高于你分':'你校没有可省钱的保底校——整档留空，选择权留给第三批次'),o:P3}
   ];
   plans.forEach(function(pl){
-    if(!pl.o.p1)return;
-    var c1=pl.o.p1, g=c1.lo-S, d=S-c1.lo, es, rk;
+    if(!pl.o.p1&&pl.tag!=='bao')return;
+    var c1=pl.o.p1, g=c1?c1.lo-S:0, d=c1?S-c1.lo:0, es, rk;
     if(pl.tag==='chong'){
       es='这一位的本质是下注。'+esc(c1.n)+' 在你校 2026 是 '+c1.lo+' 分，你 '+S+' 分，差 <b>'+g+'</b> 分——要它今年这条线往下掉 '+g+' 分，你才进得去。'
         +(c1.t!=null?'它统招线 '+c1.t+'，比你高 '+(c1.t-S)+' 分：赌中了，你等于用 '+S+' 分进了所统招要 '+c1.t+' 分的校。':'')
@@ -708,22 +717,27 @@ function b6(){
         +'';
       rk='要防同层挤压。线差 25 分以内的校，通常有一批分数跟你差不多的人一起填，今年实际线可能抬 3–5 分；名额越少越明显——这也是名额少的校要按名额扣掉几个百分点的原因。';
     }else{
-      es=(c1.v>0
-        ?('这一套的目标不是「上好学校」，是「降一档，但基本落袋」。第 1 位放比稳档低 6 分以上、把握 85% 以上、统招线还高于你分的校里、省分最高的那所：'+esc(c1.n)+'，'+c1.lo+' 分，把握 '+c1.p+'%，统招线 '+c1.t+'（比你高 '+c1.v+' 分）。')
-        :('这一套不省钱，买的是掉分底线。第 1 位放比稳档低 6 分以上、把握 85% 以上、掉到它的线时仍能救你的校里，防摔最多的那所：'+esc(c1.n)+'，'+c1.lo+' 分，把握 '+c1.p+'%，统招线 '+c1.t+'。'
-          +'它省分是 '+(c1.v==null?'—':c1.v)+'（统招线就在你分之下），但防摔 <b>+'+c1.ins+'</b> 分：真掉到 '+c1.lo+' 分，第三批次最好只有 '+((tzBest(c1.lo)||{}).t||'—')+'，而这一格仍给你 '+c1.t+' 的校。'
-          +(S>=c1.t?('<br><b>你 '+S+' 分填它，其实该留空。</b>它统招 '+c1.t+'，第三批次你就能进，还能挑统招 '+c1.t+' 以上的校——这一位没有省钱价值。它只在一种情况下值得买：你实际考到 '+c1.lo+' 附近，那时第三批次最好只剩 '+((tzBest(c1.lo)||{}).t||'—')+'，这一格能救你。'
-            +'所以它是保险单，不是志愿：估分稳，就留空，把选择权留给第三批次；估分虚、怕掉四五十分，才买这张保单。'):'')));
-      rk='代价是录了不能反悔：名额分配一旦录取，第三批次不再投档，等于提前把机会全关掉。想留第三批次冲更好学校的，这套别用。';
+      var altTxt=altIns?('唯一还能买的是保险：'+esc(altIns.n)+'，'+altIns.lo+' 分，统招 '+altIns.t+'，防摔 +'+altIns.ins+' 分——它不省钱，只在真掉到 '+altIns.lo+' 分时救你（那时第三批次最好只剩 '+((tzBest(altIns.lo)||{}).t||'—')+'）。这是保单，不是志愿，所以不占推荐位。')
+        :'你校连一张能兜住掉分的保单都没有，这一档只能留空。';
+      if(!c1){
+        es='这一档对你没有省钱位：第 1 位该放的「比稳档低 6 分以上、把握 85% 以上、统招线还高于你 '+S+' 分」的校，你校一所都没有。'
+          +'线够低的校，统招线也都在你分之下，填它等于提前把第三批次关掉，换一所你本来就考得进的校。所以整档留空。'+altTxt;
+        rk='留空是零代价：不填不扣分，第三批次照常投档。硬填一格的代价，是把后面所有机会一次性关掉。';
+      }else{
+        es='这一套的目标不是「上好学校」，是「降一档，但基本落袋」。第 1 位放比稳档低 6 分以上、把握 85% 以上、统招线还高于你分的校里、省分最高的那所：'+esc(c1.n)+'，'+c1.lo+' 分，把握 '+c1.p+'%，统招线 '+c1.t+'（比你高 '+c1.v+' 分）。';
+        rk='代价是录了不能反悔：名额分配一旦录取，第三批次不再投档，等于提前把机会全关掉。想留第三批次冲更好学校的，这套别用。';
+      }
     }
-    var cells=[[1,pl.o.p1],[2,pl.o.p2],[3,pl.o.p3]];
+    var cells=(pl.tag==='bao'&&!pl.o.p1)?[[1,null]]:[[1,pl.o.p1],[2,pl.o.p2],[3,pl.o.p3]];
     h+='<div class="sec"><b>'+pl.k+'</b><span>'+pl.d+'</span></div>';
     h+='<div class="info" style="margin:0 0 8px;"><b>这一套在做什么</b>　'+es+'</div>';
     h+=cells.map(function(cell){
       var pos=cell[0],c=cell[1];
       if(!c){
-        return '<div class="rec"><div class="r1"><div class="rn">第 '+pos+' 位 · 留空</div></div><div class="r2">'
-          +'没有「认到第 '+pos+' 位、还没录满，且统招线高于你分（或掉分时能救你）的校」——填谁都不赚，留空不扣分，还保住第三批次的选择权。</div></div>';
+        var nt=(pl.tag==='bao'&&pos===1)
+          ?'这一档没有可省钱的校：填进去的任何一个，统招线都低于你分，你第三批次本来就能进。整档留空（后两位同样空着），不扣分。'
+          :('没有「认到第 '+pos+' 位、还没录满，且统招线高于你分（或掉分时能救你）的校」——填谁都不赚，留空不扣分，还保住第三批次的选择权。');
+        return '<div class="rec"><div class="r1"><div class="rn">第 '+pos+' 位 · 留空</div></div><div class="r2">'+nt+'</div></div>';
       }
       var dd=S-c.lo,rel=dd>=0?('高出 '+dd+' 分'):('差 '+(-dd)+' 分'),why;
       if(pos===1){
