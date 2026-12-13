@@ -230,7 +230,7 @@ document.documentElement.className+=' gklock';
   <div id="p5" class="card hidden"><div id="b5"></div></div>
   <div id="p6" class="card hidden"><div id="b6"></div></div>
   <div id="p7" class="card hidden"><div id="b7"></div></div>
-  <div class="foot" id="ver">版本 A.V2.012#112.643896BF · 2026 第二批次名额分配 · 页面数据截至 2026 年官方公布</div>
+  <div class="foot" id="ver">版本 A.V2.012#112.90AFDEEF · 2026 第二批次名额分配 · 页面数据截至 2026 年官方公布</div>
   <div class="foot">数据来源：广州市招生考试委员会办公室 2026 年名额分配结果、第二批次录取分数（按初中／按高中排序两份，6531 条逐条比对零差异）。名额分配是校内竞争，同一分数在不同初中结果完全不同。本页为排布方法参考，不构成录取承诺。</div>
 </main>
 </div>
@@ -609,7 +609,7 @@ function run4(pre){
       var only1=(nz.length===1);
       var concl='三年线 '+yrs.map(function(y){return y[1]?y[1]:'—';}).join(' → ')+'，末位志愿位 '+yrs.filter(function(y){return y[2];}).map(function(y){return y[0]+'年第 '+y[2]+' 位';}).join('、')+'。'
         +'<br>'+(only1?'这所校在你们初中只有一年有录取记录，看不出「是不是每年都认同一层」——只能按这一年的层估，别把它当成三年稳定的门槛。':(sameLevel?(nz.length>=3?'三年都认同一层：这所校在你们初中一直是同一批人先报满，位置稳定，按今年的层估明年基本不会偏。':'有记录的两年都认同一层：这所校在你们初中一直是同一批人先报满，位置稳定，按今年的层估明年基本不会偏。'):(nz.length===2?'有记录的两年层不一样：某一年你校前面的人没报满，它才掉到第 2、3 志愿——这种校明年位置可能松动，也可能回弹，别把单年最低分当成它的真实门槛。':'三年认的层不一样：某一年你校前面的人没报满，它才掉到第 2、3 志愿——这种校明年位置可能松动，也可能回弹，别把单年最低分当成它的真实门槛。')))
-        +'<br>跨年原始分不能直接比高低（每年题难度不同），要看的是<b>这所校在你们初中是否连续录到同一层</b>。'+(y3[1]?('你 '+S+' 分，比它 2026 年的门口高 <b>'+d1+'</b> 分。'):'2026 年这所校在你校没有录取记录，别拿 2024／2025 的线直接套 2027。');
+        +'<br>跨年原始分不能直接比高低（每年题难度不同），要看的是<b>这所校在你们初中是否连续录到同一层</b>。'+(y3[1]?('你 '+S+' 分，比它 2026 年的门口'+(d1>0?'高 <b>'+d1+'</b> 分':d1<0?'低 <b>'+(-d1)+'</b> 分':'持平')+'。'):'2026 年这所校在你校没有录取记录，别拿 2024／2025 的线直接套 2027。');
       hh+='<div id="yk4" style="margin-top:10px;border:1px solid #E8DFCF;border-radius:12px;background:#FFFDF7;padding:12px 14px;">'
         +'<div style="display:flex;justify-content:space-between;align-items:baseline;"><b style="font-size:14px;color:#1F3864;">'+esc(F)+'</b><span style="font-size:11px;color:#8A8F98;">2024—2026 三年 · 在 '+esc(X[1])+'</span></div>'
         +'<div style="display:flex;gap:6px;margin:10px 0 0;">'+bars+'</div>'
