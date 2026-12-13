@@ -1320,4 +1320,86 @@ try{draw();}catch(e){}
   else setTimeout(all,0);
 })();
 </script>
+
+<script>
+/* 体验版流量与点击埋点：只上报事件，不采集姓名/手机号/原始IP。接收端：zk-track.pages.dev */
+(function(){
+  var TRACK='https://zk-track.pages.dev/api/ev';
+  var V='V.D075';
+  function send(kind,data){
+    var b={kind:kind,note:'demo:'+V};
+    if(data) for(var k in data) if(data[k]!=null && data[k]!=='') b[k]=data[k];
+    var body=JSON.stringify(b);
+    try{
+      fetch(TRACK,{method:'POST',headers:{'Content-Type':'application/json'},body:body,mode:'cors',keepalive:true,credentials:'omit'}).catch(function(){
+        try{if(navigator.sendBeacon) navigator.sendBeacon(TRACK,new Blob([body],{type:'application/json'}));}catch(e){}
+      });
+    }catch(e){
+      try{if(navigator.sendBeacon) navigator.sendBeacon(TRACK,new Blob([body],{type:'application/json'}));}catch(e2){}
+    }
+  }
+  // 打开
+  send('page',{tab:'home'});
+  // 板块点击
+  var tabs=document.getElementById('tabs');
+  if(tabs) tabs.addEventListener('click',function(e){
+    var el=e.target&&e.target.closest?e.target.closest('.tab'):null;
+    if(!el) return;
+    var t=el.getAttribute('data-t')||'';
+    var name=(el.textContent||'').replace(/\s+/g,' ').trim().slice(0,20);
+    send('tab',{tab:t,name:name});
+    if(t==='4') send('hs',{tab:'4'});
+  },true);
+  // 选初中
+  var sch=document.getElementById('school');
+  if(sch) sch.addEventListener('change',function(){
+    send('pick',{school:this.value});
+  },true);
+  // 填分：只记分数区间，不记具体分数
+  var sc=document.getElementById('score'), scTimer=null;
+  if(sc) sc.addEventListener('input',function(){
+    clearTimeout(scTimer);
+    scTimer=setTimeout(function(){
+      var v=parseInt(sc.value,10);
+      if(v>=400&&v<=800) send('score',{score:v});
+    },1500);
+  },true);
+  // 算方案：同一组“初中+分数”每次会话只记一次
+  var lastPlan='';
+  function plan(){
+    try{
+      var s=parseInt((document.getElementById('score')||{}).value,10);
+      var n=(document.getElementById('school')||{}).value||'';
+      if(!(s>=400&&s<=800)||!n) return;
+      var key=n+'|'+s;
+      if(key===lastPlan) return;
+      lastPlan=key;
+      var seen={};
+      try{seen=JSON.parse(sessionStorage.getItem('zk_demo_plans')||'{}');}catch(e){}
+      if(seen[key]) return;
+      seen[key]=1; try{sessionStorage.setItem('zk_demo_plans',JSON.stringify(seen));}catch(e){}
+      send('plan',{school:n,score:s});
+    }catch(e){}
+  }
+  if(typeof draw==='function'){
+    var _draw=draw;
+    draw=function(){var r=_draw.apply(this,arguments);setTimeout(plan,80);return r;};
+  }
+  // 按高中查：记录被查的高中名
+  if(typeof q4pick==='function'){
+    var _q4pick=q4pick;
+    q4pick=function(n){send('hs',{school:n});return _q4pick.apply(this,arguments);};
+  }
+  // 复制志愿表
+  ['copySet','copyP'].forEach(function(fn){
+    if(typeof window[fn]==='function'){
+      var _f=window[fn];
+      window[fn]=function(){var r=_f.apply(this,arguments);send('copy',{tab:fn});return r;};
+    }
+  });
+  // 离开
+  window.addEventListener('pagehide',function(){send('leave',{});},{once:true});
+})();
+</script>
+
 </body></html>
