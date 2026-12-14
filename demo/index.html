@@ -143,7 +143,7 @@ html,body{max-width:100%;overflow-x:hidden;}
 @media(max-width:520px){.demo-top{font-size:11px;padding:6px 10px}.dbar{font-size:12px}.demo-cta{font-size:12px}}
 </style>
 </head><body>
-<div class="demo-top"><b>测试版</b> 公开数据全开，模型判断遮一半 · 红色块＝正式版解锁 <span class="demo-key">正式版凭授权码进入</span></div>
+<div class="demo-top"><b>试用版</b> 公开数据全开，模型判断遮一半 · 红色块＝正式版解锁 <span class="demo-key">正式版凭授权码进入</span></div>
 <style id="gkst">
 html.gklock .wrap{visibility:hidden}
 #gk{position:fixed;inset:0;z-index:99999;background:radial-gradient(120% 80% at 50% 0%,#193A5B,#0F1B2A 62%);color:#F6EFE3;display:flex;align-items:center;justify-content:center;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
@@ -263,7 +263,7 @@ document.documentElement.className+=' gklock';
   <div id="p6" class="card hidden"><div id="b6"></div></div>
   <div id="p7" class="card hidden"><div id="b7"></div></div>
   <div class="demo-cta"><b>看到这里，判断只开了一半</b><br>正式版解锁：逐位把握、被谁挤掉、2–6 套编排、名额风险扣分、捡漏雷达全量。<br><span class="demo-key">正式版入口与授权码单独发送，不在本页公开</span></div>
-  <div class="foot" id="ver">测试版 D.V079#079.5EBAEA16 · 合规标注 C1 · 基于 A.V2.013#113.F7E5EEF5 · 2026 第二批次名额分配</div>
+  <div class="foot" id="ver">试用版 D.V079#079.5EBAEA16 · 合规标注 C1 · 基于 A.V2.013#113.F7E5EEF5 · 2026 第二批次名额分配</div>
   <div class="foot">数据取自广州市招生考试委员会办公室公开发布的 2026 年名额分配结果、第二批次录取分数（按初中／按高中排序两份，6531 条逐条比对零差异）。名额分配是校内竞争，同一分数在不同初中结果完全不同。本页为非官方排布方法参考，不构成录取承诺。</div>
 <div class="foot" id="legal"><b>非官方声明：</b>本页与广州市教育局、广州市招生考试委员会办公室无隶属、授权或合作关系；2027 名额、控制线与推算均为参考，不替代当年官方《报考指南》和招生计划。<br><b>隐私：</b>本页不收集姓名、手机号、学籍号；分数、区、身份仅在本机计算。授权码与自存方案保存在浏览器本地，不上传。试用版仅记录页面浏览、板块点击与 20 分分数段，不记录具体分数、初中或高中名称。清除浏览器本站数据即可删除本地记录。<br><b>隐私政策：</b><a href="https://gz-assistant-legal.pages.dev/privacy.html" style="color:inherit;text-decoration:underline" rel="noopener">查看全文</a></div>
 </main>
@@ -440,7 +440,7 @@ function openSchool(name,jz){
   var chain=yrs.filter(function(y){return y.lo>0;}).map(function(y){return y.lo;}).join(' → ');
   var judge=chain?('三年线 '+chain+'（跨年原始分不可直接比高低，看的是这所校在你们初中是否连续录到同一层）。'):'三年数据不全，只看现有记录。';
   if(TRIAL){
-    h+='<div class="info" style="margin-top:12px;">三年是否连续录到同一层、明年会不会松动：测试版只放原始三年线，正式版可看趋势判断。</div>';
+    h+='<div class="info" style="margin-top:12px;">三年是否连续录到同一层、明年会不会松动：试用版只放原始三年线，正式版可看趋势判断。</div>';
   } else {
     if(!isNaN(S)&&S>0&&yrs[2].lo){var d2=S-yrs[2].lo;judge+='你的 '+S+' 分，'+(d2>=0?('比它高 '+d2+' 分'):('比它低 '+Math.abs(d2)+' 分'))+'。';}
     h+='<div style="background:#F4F7FC;border-radius:10px;padding:11px 12px;margin-top:12px;font-size:12.5px;line-height:1.8;color:#1F2937;">'+judge+'</div>';
@@ -1204,7 +1204,7 @@ try{draw();}catch(e){}
   }
   function dbar(t,s,small){return dbarEl(t,s,small).outerHTML;}
   function dcover(t,s){
-    return '<div class="dcover"><div class="ic">🔒</div><b>'+t+'</b><span>'+(s||'测试版不公开；正式版可解锁')+'</span></div>';
+    return '<div class="dcover"><div class="ic">🔒</div><b>'+t+'</b><span>'+(s||'试用版不公开；正式版可解锁')+'</span></div>';
   }
   function findSec(root,txt){
     var ss=root.querySelectorAll('.sec');
@@ -1241,7 +1241,7 @@ try{draw();}catch(e){}
     var rows=box.querySelectorAll('.row');
     if(rows.length>3){
       var rest=rows.length-3, at=rows[3], parent=at.parentNode;
-      parent.insertBefore(dbarEl('其余 '+rest+' 所名额未公开','测试版只开 3 所；正式版可解锁全部名额表'),at);
+      parent.insertBefore(dbarEl('其余 '+rest+' 所名额未公开','试用版只开 3 所；正式版可解锁全部名额表'),at);
       for(var i=3;i<rows.length;i++)rows[i].parentNode.removeChild(rows[i]);
     }
   }
@@ -1256,7 +1256,7 @@ try{draw();}catch(e){}
     });
     if(recs.length>2){
       var rest=recs.length-2, at=recs[2], parent=at.parentNode;
-      parent.insertBefore(dbarEl('其余 '+rest+' 所诊断未公开','测试版只开 2 所；正式版可解锁全部诊断'),at);
+      parent.insertBefore(dbarEl('其余 '+rest+' 所诊断未公开','试用版只开 2 所；正式版可解锁全部诊断'),at);
       for(var i=2;i<recs.length;i++)recs[i].parentNode.removeChild(recs[i]);
     }
     [].forEach.call(box.querySelectorAll('.info'),function(x){
@@ -1277,7 +1277,7 @@ try{draw();}catch(e){}
       if(i===0)return;
       var r2s=[].slice.call(rec.querySelectorAll('.r2'));
       r2s.forEach(function(r2){if(r2.parentNode)r2.parentNode.removeChild(r2);});
-      rec.appendChild(dbarEl('第 '+(i+1)+' 位能不能接住、为什么','测试版只判定第 1 位；正式版可解锁逐位判定',true));
+      rec.appendChild(dbarEl('第 '+(i+1)+' 位能不能接住、为什么','试用版只判定第 1 位；正式版可解锁逐位判定',true));
     });
     var foot=v.querySelector('.foot');
     [].forEach.call(v.querySelectorAll('.info,.warn'),function(x){if(x.parentNode)x.parentNode.removeChild(x);});
@@ -1296,7 +1296,7 @@ try{draw();}catch(e){}
   }
   function mask5(box){
     var step=box.querySelector('.step');
-    box.innerHTML=(step?step.outerHTML:'')+dcover('2026 全市 109 所高中体检表','控制线、末位分、差值、零录取率整表锁定；测试版不公开，正式版可解锁');
+    box.innerHTML=(step?step.outerHTML:'')+dcover('2026 全市 109 所高中体检表','控制线、末位分、差值、零录取率整表锁定；试用版不公开，正式版可解锁');
   }
   function mask6(box){
     maskTable(box,['名额风险','把握']);
@@ -1344,7 +1344,7 @@ try{draw();}catch(e){}
       // 其余方案整块锁
       if(plans.length>1){
         var at=plans[1];
-        at.parentNode.insertBefore(dbarEl('方案 B–'+String.fromCharCode(65+plans.length-1)+' 共 '+(plans.length-1)+' 套编排','测试版只开第 1 套；正式版可解锁全部方案'),at);
+        at.parentNode.insertBefore(dbarEl('方案 B–'+String.fromCharCode(65+plans.length-1)+' 共 '+(plans.length-1)+' 套编排','试用版只开第 1 套；正式版可解锁全部方案'),at);
         for(var pi=1;pi<plans.length;pi++){
           blockOf(plans[pi]).forEach(function(x){if(x&&x.parentNode)x.parentNode.removeChild(x);});
         }
@@ -1358,7 +1358,7 @@ try{draw();}catch(e){}
       var arr=blockOf(sec), recs=arr.filter(function(x){return x.classList&&x.classList.contains('rec');});
       if(recs.length>2){
         var at=recs[2], rest=recs.length-2, parent=at.parentNode;
-        parent.insertBefore(dbarEl('其余 '+rest+' 格落空记录未公开','测试版雷达只开 2 条；正式版可解锁全量'),at);
+        parent.insertBefore(dbarEl('其余 '+rest+' 格落空记录未公开','试用版雷达只开 2 条；正式版可解锁全量'),at);
         for(var i=2;i<recs.length;i++)recs[i].parentNode.removeChild(recs[i]);
       }
     }
