@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<title>广州中考 · 第三批次 B 版</title>
+<meta name="description" content="广州中考志愿排序助手（非官方）B 版：第三批次六志愿梯度诊断，按 2026 计划与三年录取分数给出参考排布，不构成录取承诺。">
+<meta name="application-name" content="广州中考志愿排序助手">
+<meta property="og:site_name" content="广州中考志愿排序助手（非官方）">
+<meta property="og:title" content="广州中考志愿排序助手（非官方）">
+<meta property="og:description" content="广州中考志愿排序助手 B 版（非官方）：第三批次六志愿梯度诊断，不构成录取承诺。">
+<title>广州中考志愿排序助手（非官方）· B 版 第三批次</title>
 <style>
 :root{
   --paper:#F6F3EC; --card:#FFFDF9; --ink:#18212B; --ink2:#5C6773; --ink3:#8A9099;
@@ -231,6 +236,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
 .selit.on{background:#F1EBDD;font-weight:700;color:var(--navy);}
 .selit.gh{font-size:10.5px;color:var(--ink3);letter-spacing:.08em;cursor:default;background:transparent;padding:8px 12px 4px;}
 .selit.gh:hover{background:transparent;}
+.offb{display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid rgba(231,199,102,.6);border-radius:999px;font-size:9px;letter-spacing:.06em;color:#F0D99A;background:rgba(7,16,28,.45);vertical-align:1px;font-weight:400;}
 </style>
 </head>
 <body>
@@ -238,8 +244,8 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
  <div style="max-width:340px;width:100%;text-align:center;">
   <div style="width:44px;height:44px;margin:0 auto 14px;border-radius:7px;background:#B03A2E;display:flex;align-items:center;justify-content:center;font-family:'Songti SC',serif;font-size:24px;font-weight:700;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);">穗</div>
   <div style="font-size:10.5px;letter-spacing:.2em;color:#8fa6c4;">GUANGZHOU · 2027 届</div>
-  <div style="font-size:20px;font-weight:800;margin:7px 0 4px;">广州中考志愿排布 · B 版</div>
-  <div style="font-size:11.5px;color:#7f93a9;letter-spacing:.04em;margin-bottom:20px;">第三批次 · 六志愿梯度诊断</div>
+  <div style="font-size:20px;font-weight:800;margin:7px 0 4px;">广州中考志愿排序助手 · B 版</div>
+  <div style="font-size:11.5px;color:#7f93a9;letter-spacing:.04em;margin-bottom:20px;">B 版 · 第三批次 · 六志愿梯度诊断（非官方）</div>
   <input id="bgc" autocomplete="off" placeholder="请输入访问码" style="width:100%;box-sizing:border-box;padding:13px 14px;border-radius:10px;border:1px solid #2b3d57;background:#132339;color:#fff;font-size:15px;letter-spacing:.08em;text-align:center;">
   <div id="bgerr" style="font-size:12px;color:#e0755f;min-height:18px;margin:8px 0 4px;"></div>
   <button onclick="doUnlock()" style="width:100%;padding:13px;border:0;border-radius:10px;background:#F6F3EC;color:#12304F;font-size:15px;font-weight:700;cursor:pointer;">进入</button>
@@ -250,10 +256,10 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
 <header class="head">
   <div class="top">
     <div class="seal">穗</div>
-    <div class="eb">GUANGZHOU · 2027 届<b>第三批次 · 多梯度投档</b></div>
+    <div class="eb">GUANGZHOU · 2027 届<b>B 版 · 第三批次 · 多梯度投档 <span class="offb">非官方参考</span></b></div>
   </div>
-  <h1>广州中考志愿排布</h1>
-  <p>B 版 · 2026 计划与三年录取分数 · 六志愿梯度诊断</p>
+  <h1>广州中考志愿排序助手</h1>
+  <p>B 版 · 第三批次 · 2026 计划与三年录取分数 · 六志愿梯度诊断</p>
   <div class="hstats">
     <div><b id="hk1">—</b><span>所高中</span></div>
     <div><b>6</b><span>个志愿位</span></div>
@@ -284,6 +290,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         <button class="tab" data-t="3">六志愿诊断</button>
         <button class="tab" data-t="4">编排建议</button>
         <button class="tab" data-t="5">三年位次</button>
+        <button class="tab" data-t="6">2027 趋势</button>
       </nav>
     </aside>
 
@@ -293,22 +300,26 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
       <div id="b3" class="hide"></div>
       <div id="b4" class="hide"></div>
       <div id="b5" class="hide"></div>
+      <div id="b6" class="hide"></div>
 
       <details class="src">
         <summary>数据来源与口径</summary>
         <div class="body">
-          <b>数据源：</b>广州市招生考试委员会办公室 2024–2026 年第三批次录取分数、2026 年招生计划、2026 年分数段统计表。<br>
-          <b>2026 实线</b>＝当年该批次该志愿位录到的最低分，是官方公布的事实数据。<br>
+          <b>性质：</b>非官方志愿排布参考工具，与广州市教育局、广州市招生考试委员会办公室无隶属、授权或合作关系；不构成录取承诺，不替代当年官方《报考指南》与招生计划。<br>
+          <b>数据源：</b>数据取自广州市招生考试委员会办公室公开发布的 2024–2026 年第三批次录取分数、2026 年招生计划、2026 年分数段统计表。<br>
+          <b>2026 实线</b>＝当年该批次该志愿位录到的最低分，是官方公开发布的事实数据。<br>
           <b>2027 推算线</b>＝把该校 2024/2025/2026 三年最低分与位次按趋势外推得到的参考值，附一个波动区间（±）。它<b>不是官方线</b>，官方招生计划与批次控制线每年重发，届时以官方为准；区间宽于 60 分的，页面会提示只看实线。<br>
           <b>梯度</b>＝按 2026 年第三批次梯度控制线 712 / 672 / 632 / 592 / 552 / 512 划分的六档，2027 年若调整，页面的梯度判定需同步。<br>
           <b>把握度</b>＝按推算线与该年波动估算的位置概率，不是录取概率，也不构成承诺。<br>
-          本页只做排布方法参考。志愿优先的批次里，同一志愿位的人先按梯度、再按分数排队，这是算法前提，也是它和第三批次官方投档规则的对应关系。
+          本页只做排布方法参考。志愿优先的批次里，同一志愿位的人先按梯度、再按分数排队，这是算法前提，也是它和第三批次官方投档规则的对应关系。<br>
+          <b>隐私：</b>本页不收集姓名、手机号、学籍号；分数、区、身份仅在本机计算，不上传；授权码保存在浏览器本地。页面仅保留一个访问计数服务用于累计流量，不接入广告或画像追踪；清除本站数据即可删除本地授权码。
         </div>
       </details>
       <footer>
-        <div id="ver">B.V025#025.B5F24E11</div>
+        <div id="ver">B.V026#026.9EA6505A · 合规标注 C1</div>
         <div id="vv" style="margin-top:3px"></div>
-        <div style="margin-top:4px">数据源：广州市招考办 2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
+        <div style="margin-top:4px">数据取自广州市招考办公开结果：2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
+        <div style="margin-top:4px" id="legal">非官方声明：本页与广州市教育局、广州市招生考试委员会办公室无隶属、授权或合作关系；2027 推算线为模型参考，不构成录取承诺。<br>隐私：本页不收集姓名、手机号、学籍号；分数、区、身份仅在本机计算。授权码保存在浏览器本地；访问计数仅记录累计次数，不用于身份识别。<br><b>隐私政策：</b><a href="https://gz-assistant-legal.pages.dev/privacy.html" style="color:inherit;text-decoration:underline" rel="noopener">查看全文</a></div>
       </footer>
     </main>
   </div>
@@ -438,7 +449,9 @@ function rankOf(s){
   }
   return SEG[SEG.length-1][1];
 }
-function sameArea(d){ if(!d)return false; if(d===MYQ)return true; return LAO.indexOf(MYQ)>-1&&LAO.indexOf(d)>-1; }
+function normArea(d){ return String(d||"").replace(/区$/,""); }
+function areaRank(d){ if(!d)return 2; var a=normArea(MYQ),b=normArea(d); if(a===b)return 0; return sameArea(d)?1:2; }
+function sameArea(d){ if(!d)return false; var a=normArea(MYQ),b=normArea(d); if(a===b)return true; return LAO.indexOf(a)>-1&&LAO.indexOf(b)>-1; }
 
 function col(s){
   if(IDS==="f"){ if(s.f6)return "f6"; if(s.p==="民办")return s.h6?"h6":null; return null; }
@@ -450,6 +463,7 @@ function pick(s){
   const c=col(s); if(!c)return null;
   return s[c];
 }
+const TREND169=[["华南师范大学附属中学（石牌校区）","公办","天河区","国家级示范性普通高中",719,740,739,740.2,20.0],["华南师范大学附属中学（知识城校区）","公办","黄埔区","国家级示范性普通高中",693,727,735,734.3,42.0],["广东实验中学（荔湾校区）","公办","荔湾区","国家级示范性普通高中",705,727,740,737.4,35.0],["广东实验中学（白云校区）","公办","白云区","国家级示范性普通高中",715,729,720,723.1,5.0],["广东广雅中学（荔湾校区）","公办","荔湾区","国家级示范性普通高中",698,719,733,730.0,35.0],["广东广雅中学（花都校区）","公办","花都区","国家级示范性普通高中",716,718,717,717.4,1.0],["广州市执信中学（执信路校区）","公办","越秀区","国家级示范性普通高中",720,723,732,729.6,12.0],["广州市执信中学（天河校区）","公办","天河区","国家级示范性普通高中",721,720,731,727.9,10.0],["广州市第二中学","公办","黄埔区","国家级示范性普通高中",729,724,737,733.2,8.0],["广州市第六中学（海珠校区）","公办","海珠区","国家级示范性普通高中",716,712,726,721.9,10.0],["广州市第六中学（从化校区）","公办","从化区","国家级示范性普通高中",662,677,674,675.5,12.0],["广州市第六中学（花都校区）","公办","花都区","国家级示范性普通高中",0,667,698,699.3,46.5],["广东华侨中学","公办","白云区","国家级示范性普通高中",625,627,637,634.3,12.0],["广州协和学校","公办","荔湾区","国家级示范性普通高中",662,667,685,680.2,23.0],["广州大学附属中学","公办","番禺区","国家级示范性普通高中",726,732,738,736.6,12.0],["广州市铁一中学（越秀校区）","公办","越秀区","国家级示范性普通高中",711,717,638,660.2,73.0],["广州市铁一中学（番禺校区）","公办","番禺区","国家级示范性普通高中",683,708,710,710.6,27.0],["广州市铁一中学（白云校区）","公办","白云区","国家级示范性普通高中",698,707,712,711.0,14.0],["广州外国语学校","公办","南沙区","广州市示范性普通高中",0,700,712,712.5,18.0],["清华附中湾区学校（智谷校区）","公办","天河区","其他普通高中",0,0,712,712.6,21.0],["清华附中湾区学校（智慧城校区）","公办","天河区","其他普通高中",0,0,710,710.0,0.0],["广州市第一中学","公办","荔湾区","国家级示范性普通高中",652,628,655,646.4,3.0],["广州市第四中学","公办","荔湾区","国家级示范性普通高中",655,627,667,654.6,12.0],["广州市南海中学","公办","荔湾区","广州市示范性普通高中",622,587,606,599.2,16.0],["广州市西关外国语学校","公办","荔湾区","广州市示范性普通高中",652,610,632,624.0,20.0],["广州市真光中学（校本部）","公办","荔湾区","国家级示范性普通高中",665,689,690,690.8,25.0],["广州市真光中学（汾水校区）","公办","荔湾区","国家级示范性普通高中",623,631,592,603.2,31.0],["广州市真光中学（广钢校区）","公办","荔湾区","国家级示范性普通高中",0,667,672,672.2,7.5],["广州市第三中学","公办","越秀区","国家级示范性普通高中",662,663,677,673.2,15.0],["广州市第七中学（校本部）","公办","越秀区","国家级示范性普通高中",0,668,712,713.8,66.0],["广州市第七中学（麓湖校区）","公办","越秀区","国家级示范性普通高中",0,0,666,666.0,0.0],["广州市第十六中学（校本部）","公办","越秀区","国家级示范性普通高中",691,707,712,711.3,21.0],["广州市第十六中学（水荫校区）","公办","越秀区","国家级示范性普通高中",622,666,632,643.4,10.0],["广州市第十七中学","公办","越秀区","广州市示范性普通高中",622,616,632,627.3,10.0],["广东实验中学越秀学校","公办","越秀区","广州市示范性普通高中",630,627,632,630.5,2.0],["广州市培正中学","公办","越秀区","国家级示范性普通高中",672,689,690,690.5,18.0],["广州市育才中学","公办","越秀区","国家级示范性普通高中",661,628,661,650.4,1.1],["广州市第五中学（校本部）","公办","海珠区","国家级示范性普通高中",705,711,705,706.9,0.2],["广州市第五中学（金碧校区）","公办","海珠区","国家级示范性普通高中",663,670,637,646.5,26.0],["广州市南武中学（校本部）","公办","海珠区","国家级示范性普通高中",634,673,683,682.0,49.0],["广州市南武中学（岭南画派纪念校区）","公办","海珠区","国家级示范性普通高中",622,627,592,601.9,30.0],["广州市第九十七中学（校本部）","公办","海珠区","广州市示范性普通高中",647,659,645,649.4,2.0],["广州市第九十七中学（江南新苑校区）","公办","海珠区","广州市示范性普通高中",0,589,615,616.1,39.0],["广州市第四十一中学","公办","海珠区","广州市示范性普通高中",622,609,621,617.1,1.3],["广州市海珠外国语实验中学（校本部）","公办","海珠区","广州市示范性普通高中",0,667,672,672.2,7.5],["广州市海珠外国语实验中学（江海校区）","公办","海珠区","广州市示范性普通高中",0,626,593,591.6,49.5],["广州中学","公办","天河区","国家级示范性普通高中",690,693,708,704.0,18.0],["广州市第七十五中学","公办","天河区","广州市示范性普通高中",610,627,632,631.4,22.0],["广州市第一一三中学（金融城校区）","公办","天河区","广州市示范性普通高中",0,0,672,672.2,7.5],["广州市第一一三中学（元岗校区）","公办","天河区","广州市示范性普通高中",0,0,633,633.0,0.0],["广州市第八十九中学","公办","天河区","国家级示范性普通高中",637,639,645,643.4,8.0],["广州市天河中学","公办","天河区","国家级示范性普通高中",662,666,676,673.4,14.0],["广州奥林匹克中学","公办","天河区","广州市示范性普通高中",623,627,632,630.8,9.0],["广州市天河外国语学校（珠江新城校区）","公办","天河区","广州市示范性普通高中",0,714,708,707.8,9.0],["广州市天河外国语学校（智慧城校区）","公办","天河区","广州市示范性普通高中",0,707,712,712.2,7.5],["广州市培英中学（白云新城校区）","公办","白云区","国家级示范性普通高中",686,707,712,711.5,26.0],["广州市培英中学（鹤洞校区）","公办","荔湾区","国家级示范性普通高中",646,667,673,672.3,27.0],["广州市第六十五中学（江高校区）","公办","白云区","国家级示范性普通高中",651,667,672,671.3,21.0],["广州市第六十五中学（同德校区）","公办","白云区","国家级示范性普通高中",622,631,632,632.1,10.0],["广州市第六十五中学（江府校区）","公办","白云区","国家级示范性普通高中",0,627,646,646.8,28.5],["广州大同中学","公办","白云区","国家级示范性普通高中",636,635,635,635.0,1.0],["广州市白云中学","公办","白云区","广州市示范性普通高中",621,627,619,621.5,2.0],["广州彭加木纪念中学","公办","白云区","广州市示范性普通高中",588,601,592,595.1,4.0],["广东外语外贸大学实验中学","公办","白云区","广州市示范性普通高中",622,627,632,630.8,10.0],["广州市白云区广州空港实验中学","公办","白云区","广州市示范性普通高中",610,587,599,594.6,11.0],["广州市白云区颜乐天纪念中学","公办","白云区","其他普通高中",0,0,578,578.0,0.0],["广州市白云区培英实验学校（同和校区）","公办","白云区","其他普通高中",0,0,592,592.0,0.0],["广州市第八十六中学","公办","黄埔区","国家级示范性普通高中",690,697,698,698.0,8.0],["广州市玉岩中学","公办","黄埔区","国家级示范性普通高中",702,705,712,710.2,10.0],["广州科学城中学","公办","黄埔区","国家级示范性普通高中",649,645,672,664.3,23.0],["北京师范大学广州实验学校","公办","黄埔区","广州市示范性普通高中",662,667,672,670.8,10.0],["广州市黄埔区开元学校","公办","黄埔区","其他普通高中",654,652,672,666.4,18.0],["广州实验中学","公办","黄埔区","其他普通高中",660,672,682,679.8,22.0],["广州市黄埔区苏元学校","公办","黄埔区","其他普通高中",631,667,672,672.2,41.0],["广东仲元中学","公办","番禺区","国家级示范性普通高中",695,702,709,707.4,14.0],["广东番禺中学","公办","番禺区","国家级示范性普通高中",658,667,672,671.0,14.0],["广州市番禺区实验中学","公办","番禺区","广州市示范性普通高中",622,627,633,631.6,11.0],["广州市番禺区象贤中学","公办","番禺区","国家级示范性普通高中",634,651,666,662.6,32.0],["广州市番禺区洛溪新城中学","公办","番禺区","广州市示范性普通高中",582,587,592,590.8,10.0],["广州市禺山高级中学","公办","番禺区","国家级示范性普通高中",622,621,632,628.9,10.0],["广州市番禺区大龙中学","公办","番禺区","广州市示范性普通高中",582,587,593,591.6,11.0],["广东第二师范学院番禺附属中学","公办","番禺区","国家级示范性普通高中",623,587,596,591.9,27.0],["广州市花都区秀全中学","公办","花都区","国家级示范性普通高中",677,668,672,670.5,5.0],["广州市花都区邝维煜纪念中学（校本部）","公办","花都区","国家级示范性普通高中",643,646,640,641.8,3.0],["广州市花都区邝维煜纪念中学（雅正校区）","公办","花都区","国家级示范性普通高中",622,627,632,630.8,10.0],["广州市花都区新华中学","公办","花都区","国家级示范性普通高中",611,600,592,593.7,19.0],["广州市花都区圆玄中学","公办","花都区","广州市示范性普通高中",582,587,590,589.4,8.0],["广东实验中学花都学校","公办","花都区","其他普通高中",0,0,632,632.0,0.0],["广州市南沙第一中学","公办","南沙区","国家级示范性普通高中",622,627,632,630.8,10.0],["广州市南沙东涌中学","公办","南沙区","广州市示范性普通高中",612,599,608,604.9,4.0],["华南师范大学附属南沙中学","公办","南沙区","广州市示范性普通高中",631,651,672,667.1,41.0],["广州市第二中学南沙天元学校","公办","南沙区","其他普通高中",650,663,672,670.1,22.0],["广州大学附属中学南沙实验学校","公办","南沙区","其他普通高中",662,682,697,693.7,35.0],["广州市从化区从化中学","公办","从化区","国家级示范性普通高中",597,609,604,605.9,7.0],["广州市从化区第五中学","公办","从化区","广州市示范性普通高中",582,569,564,564.8,18.0],["广州市从化区流溪中学","公办","从化区","国家级示范性普通高中",609,587,592,589.6,17.0],["广州市增城区增城中学","公办","增城区","国家级示范性普通高中",647,665,672,670.9,25.0],["广州市增城区郑中钧中学","公办","增城区","广州市示范性普通高中",601,627,636,634.7,35.0],["广州市增城区第一中学","公办","增城区","国家级示范性普通高中",600,608,632,625.7,32.0],["广州市增城区高级中学","公办","增城区","广州市示范性普通高中",582,587,592,590.8,10.0],["广州市增城区新塘中学","公办","增城区","国家级示范性普通高中",614,624,632,630.2,18.0],["广州市增城区荔城中学","公办","增城区","广州市示范性普通高中",582,587,592,590.8,10.0],["广州市增城区应元学校","公办","增城区","其他普通高中",624,627,663,653.1,39.0],["广大附中增城实验中学","公办","增城区","其他普通高中",645,660,672,669.3,27.0],["广州市爱莎文华高中有限公司（公费班）","民办","荔湾区","其他普通高中",677,697,718,713.1,41.0],["广州市为明学校（盛景校区）（公费班）","民办","海珠区","其他普通高中",0,0,633,633.0,0.0],["广州市海珠中学（公费班）","民办","海珠区","其他普通高中",0,589,625,626.5,54.0],["广州市培才高级中学（公费班）","民办","海珠区","其他普通高中",623,628,635,633.3,12.0],["广州市海华高级中学（公费班）","民办","海珠区","其他普通高中",663,667,669,668.6,6.0],["广州市为明学校（光大校区）（公费班）","民办","海珠区","其他普通高中",0,0,651,651.0,0.0],["广州美术学院附中广艺中等职业技术学校有限公司（综合高中）（（绘画）公费班）","民办","海珠区","综合高中",0,0,530,530.0,0.0],["广州思源学校（公费班）","民办","天河区","其他普通高中",583,627,592,603.7,9.0],["广州天省实验学校","民办","天河区","广州市示范性普通高中",622,648,664,660.7,42.0],["广州天省实验学校（公费班）","民办","天河区","广州市示范性普通高中",0,699,716,716.7,25.5],["广州市华美英语实验学校（普通高中）","民办","天河区","广州市示范性普通高中",502,487,412,432.2,90.0],["广州市华美英语实验学校（港澳台班）","民办","天河区","广州市示范性普通高中",0,0,422,422.0,0.0],["广州市华美英语实验学校（公费班）","民办","天河区","广州市示范性普通高中",649,634,658,650.7,9.0],["广州市庆丰实验学校","民办","白云区","广州市示范性普通高中",582,548,459,482.2,123.0],["广州市庆丰实验学校（公费班）","民办","白云区","广州市示范性普通高中",622,667,643,651.7,21.0],["广州市亚加达外国语高级中学（公费班）","民办","白云区","其他普通高中",0,0,592,592.0,0.0],["广州市源雅学校（公费班）","民办","白云区","其他普通高中",679,683,713,704.8,34.0],["广州市珠江高级中学（公费班）","民办","白云区","其他普通高中",631,648,662,658.9,31.0],["广州市华文高级中学（公费班）","民办","白云区","其他普通高中",0,667,672,672.2,7.5],["广州市龙外实验学校（公费班）","民办","白云区","其他普通高中",0,0,672,672.0,0.0],["广州市实验外语学校","民办","白云区","广州市示范性普通高中",622,609,592,596.1,30.0],["广州市新侨学校（公费班）","民办","黄埔区","其他普通高中",0,0,724,724.0,0.0],["广州市明珠高级中学有限公司（公费班）","民办","黄埔区","其他普通高中",0,661,644,643.3,25.5],["广州市天健学校（公费班）","民办","黄埔区","其他普通高中",0,670,632,630.4,57.0],["广州南方学院番禺附属中学（公费班）","民办","番禺区","省一级普通高中",595,637,640,641.0,45.0],["广州市衡美高级中学有限公司（公费班）","民办","番禺区","其他普通高中",0,590,607,607.7,25.5],["广州市星执学校（公费班）","民办","番禺区","其他普通高中",0,670,673,673.1,4.5],["广州市华万高中有限公司（公费班）","民办","花都区","其他普通高中",668,679,699,693.9,31.0],["广州市耀华学校（公费班）","民办","花都区","其他普通高中",0,0,669,669.0,0.0],["广州市华德高级中学有限公司（公费班）","民办","花都区","其他普通高中",0,0,632,632.0,0.0],["广州市黄广中学","民办","花都区","广州市示范性普通高中",688,667,694,685.6,6.0],["广州市黄广中学（公费班）","民办","花都区","广州市示范性普通高中",0,0,749,749.0,0.0],["广州市朝晖高级中学有限公司（原北培）（公费班）","民办","南沙区","其他普通高中",0,611,592,591.2,28.5],["广州市南外实验学校（公费班）","民办","南沙区","其他普通高中",662,657,671,666.9,9.0],["广州市南郡高级中学有限公司（原央美现代高级中学）（公费班）","民办","南沙区","其他普通高中",0,591,614,615.0,34.5],["广州市新亚高级中学（公费班）","民办","南沙区","其他普通高中",0,0,673,673.0,0.0],["广州市明贤实验高级中学有限公司（公费班）","民办","南沙区","其他普通高中",0,627,632,632.2,7.5],["广州市维港青藤中学（公费班）","民办","南沙区","其他普通高中",0,0,601,601.0,0.0],["广州龙涛外国语学校（公费班）","民办","从化区","其他普通高中",0,667,634,632.6,49.5],["广州英豪学校（公费班）","民办","从化区","其他普通高中",0,636,600,598.5,54.0],["广州市侨光财经职业技术学校（综合高中）（（计算机网络技术）公费班）","民办","从化区","综合高中",0,0,555,555.0,0.0],["广州市香江中学（公费班）","民办","增城区","其他普通高中",0,629,633,633.2,6.0],["广州市黄广附属学校（公费班）","民办","增城区","其他普通高中",706,737,723,728.3,17.0],["广州理工实验学校（公费班）","民办","增城区","其他普通高中",681,679,685,683.2,4.0],["广州市华商外语实验高级中学有限公司（公费班）","民办","增城区","其他普通高中",653,669,672,671.9,19.0],["广州市华汇高级中学有限公司（公费班）","民办","增城区","其他普通高中",0,627,626,626.0,1.5],["广州市东江外语实验学校（公费班）","民办","增城区","其他普通高中",0,0,710,710.0,0.0],["广东实验中学（荔湾校区）（中外合作办学项目）（中美AP课程班）","中外合作","荔湾区","国家级示范性普通高中",604,624,555,575.1,49.0],["广东实验中学（白云校区）（中外合作办学项目）（中英A-Level课程班）","中外合作","白云区","国家级示范性普通高中",506,510,466,478.4,40.0],["广东实验中学（白云校区）（中外合作办学项目）（中英课程艺术设计班）","中外合作","白云区","国家级示范性普通高中",502,490,415,435.3,87.0],["广东广雅中学（荔湾校区）（中外合作办学项目）","中外合作","荔湾区","国家级示范性普通高中",587,0,439,454.3,148.0],["广州市执信中学（二沙岛校区）（中外合作办学项目）（AP课程）","中外合作","越秀区","国家级示范性普通高中",535,506,471,479.4,64.0],["广州市执信中学（二沙岛校区）（中外合作办学项目）（A-Level课程）","中外合作","越秀区","国家级示范性普通高中",502,533,459,480.9,43.0],["广东华侨中学（中外合作办学项目）","中外合作","白云区","国家级示范性普通高中",503,508,417,442.5,86.0],["广州外国语学校（中外合作办学项目）（AP课程）","中外合作","南沙区","广州市示范性普通高中",663,668,636,645.1,27.0],["广州外国语学校（中外合作办学项目）（A-Level课程）","中外合作","南沙区","广州市示范性普通高中",684,636,672,659.9,12.0],["广州外国语学校（中外合作办学项目）（IB-DP课程）","中外合作","南沙区","广州市示范性普通高中",505,542,502,514.8,3.0],["广州市西关外国语学校（中外合作办学项目）","中外合作","荔湾区","广州市示范性普通高中",0,0,412,412.0,0.0],["广州市华美英语实验学校（中外合作办学项目）","中外合作","天河区","广州市示范性普通高中",0,493,412,408.6,121.5],["广州天省实验学校（中外合作办学项目）","中外合作","天河区","广州市示范性普通高中",514,515,458,473.9,56.0],["广州市培英中学（鹤洞校区）（中外合作办学项目）","中外合作","荔湾区","国家级示范性普通高中",503,488,424,441.1,79.0],["广州市实验外语学校（中外合作办学项目）（日语）","中外合作","白云区","广州市示范性普通高中",0,0,467,465.8,45.0],["广州市实验外语学校（中外合作办学项目）（英语）","中外合作","白云区","广州市示范性普通高中",0,0,469,467.8,42.0],["广州市番禺区象贤中学（中外合作办学项目）","中外合作","番禺区","国家级示范性普通高中",0,0,551,551.0,0.0],["广州市黄广中学（中外合作办学项目）","中外合作","花都区","广州市示范性普通高中",539,521,497,502.9,42.0]];
 function pool(){
   const out=[];
   for(let i=0;i<SCH.length;i++){
@@ -464,7 +478,7 @@ function pool(){
     let sd=base*1.4;
     if(los.length>=3){const m=mu;sd=Math.max(base*0.7,Math.sqrt(los.reduce(function(t,v){return t+(v-m)*(v-m)},0)/los.length));}
     else if(los.length===2){sd=Math.max(base,Math.abs(los[0]-los[1])*0.9);}
-    out.push({i:i,n:s.n,p:s.p,d:s.d,q:s.q,sq:s.sq,oq:s.oq,c:s.c,lo:a[0],vil:a[2],seq:a[1],rank:rankOf(a[0]),g:grade(a[0]),lo5:(p5?p5[0]:null),lo4:(p4?p4[0]:null),mu:mu,sd:sd,tier:(los.length>=3?"A":(los.length===2?"B":"C")),pred:(s.pred||null),disp:(s.disp||null)});
+    out.push({i:i,n:s.n,p:s.p,d:s.d,q:s.q,sq:s.sq,oq:s.oq,c:s.c,lo:a[0],vil:a[2],seq:a[1],rank:rankOf(a[0]),g:grade(a[0]),lo5:(p5?p5[0]:null),lo4:(p4?p4[0]:null),mu:mu,sd:(s.sd_m||sd),sd_m:(s.sd_m||null),tier:(los.length>=3?"A":(los.length===2?"B":"C")),pred:(s.pred||null),disp:(s.disp||null)});
   }
   return out;
 }
@@ -517,38 +531,44 @@ function ruleCard(){
   +'<br><b>止损位</b>　第 4 位以后，作用不是“再中一次”，而是定死你最少落到哪一档。'
   +'</div></div>';
 }
-/* 第二批次阻断：名额分配在先，录走则六格作废。
-   这里不猜具体学校，只给三档自评，换一个可算的阻断概率。 */
-var B2SEL='mid', B2P=0.55;
-function setB2(k){
-  B2SEL=k; B2P=(k==='hi'?0.80:(k==='lo'?0.30:0.55));
-  try{render1()}catch(e){}
-  try{render4()}catch(e){}
-}
+/* 第二批次不是一道固定概率题：被录且报到，才不再参加后续投档；
+   未录、放弃、未参加、或仍在等结果，处理完全不同，不能用 80/55/30 统一扣 B 线把握度。 */
+var B2SEL='unknown';
+var B2MAP={
+ unknown:{t:'还没选状态',s:'先选一个。下面不再乘“80/55/30%”，因为第二批次不是一道统一概率题。'},
+ no:{t:'A 已明确未录',s:'第二批次没录你，B 六格正常进入第三批次；只要梯度顺序对，六格会逐格投档。'},
+ none:{t:'不参加名额分配',s:'没有第二批次占位，B 六格直接按第三批次规则排。'},
+ give:{t:'A 已录但决定放弃',s:'放弃确认后，B 才进入第三批次；以当年招考办“放弃录取/不注册”的规则和截止时间为准。'},
+ wait:{t:'还在等 A 结果',s:'B 只能当预案。A 结果出来前，不要把这套六格当最终填报结论。'}
+};
+function setB2(k){B2SEL=k;try{render1()}catch(e){}try{render4()}catch(e){}}
+function b2State(){return B2MAP[B2SEL]||B2MAP.unknown}
 function b2Card(){
-  var opts=[['hi','很稳','校内线比我低 15 分以上',0.80],
-            ['mid','差不多','跟我的分咬得很紧（±15 分）',0.55],
-            ['lo','要冲','我比它的线还差几分',0.30]];
-  var h='<div class="card"><div class="title"><i>3</i>先定一条前提：第二批次会先把人提走</div>'
-   +'<div class="info">名额分配在<b>第二批次</b>单独录取，比第三批次早。'
-   +'“考生一旦被前面的志愿学校录取，就不再参加后续志愿投档。”'
-   +'所以这 6 个格不是“用不上”，是<b>从来没轮到</b>——第二批次录走，六格全部作废。</div>'
-   +'<div class="small" style="margin-top:10px">你第二批次第 1 位填的那所，把握大概在哪一档？</div>'
-   +'<div style="display:flex;gap:7px;margin-top:8px">';
-  opts.forEach(function(o){
-    var on=(B2SEL===o[0]);
-    h+='<button type="button" onclick="setB2(\''+o[0]+'\')" style="flex:1;padding:8px 6px;border-radius:9px;cursor:pointer;'
-      +'border:1px solid '+(on?'#1D3E6B':'#D8E0EA')+';background:'+(on?'#1D3E6B':'#fff')+';'
-      +'color:'+(on?'#fff':'#33475F')+';font-family:inherit;font-size:11.5px;line-height:1.5">'
-      +'<b style="display:block;font-size:12.5px">'+o[1]+'</b><span style="opacity:.85">'+o[2]+'</span></button>';
-  });
-  h+='</div>';
-  h+='<div style="margin-top:11px;padding:11px;border-radius:10px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:12.5px;line-height:1.85;color:#33475F">'
-   +'按这一档估，你被第二批次提走的概率约 <b>'+Math.round(B2P*100)+'%</b>，'
-   +'这 6 个志愿真正生效的概率是 <b>'+Math.round((1-B2P)*100)+'%</b>。'
-   +'下面所有编排、所有把握度，都要先乘上这个 <b>'+Math.round((1-B2P)*100)+'%</b> 才成立。</div>';
-  h+='<div class="small" style="margin-top:9px">这是自评档位，不是精确概率。要把第二批次算准（第 1 位谁、第 2/3 格该不该留空），去 A 版用名额池算——那里按你本校分到的名额、本校三年录取线逐格算，这页算不出来。</div></div>';
-  return h;
+ var opts=[
+  ['no','A 已明确未录','第二批次没录，B 正常竞争'],
+  ['none','不参加名额分配','没有第二批次占位'],
+  ['give','A 已录但放弃','确认放弃后，B 才生效'],
+  ['wait','还在等 A 结果','B 只能当预案']
+ ];
+ var h='<div class="card"><div class="title"><i>3</i>先分清第二批次状态，不要用一个概率一刀切</div>'
+  +'<div class="info">名额分配在<b>第二批次</b>先录；被录取并且报到，才不再参加后续投档。'
+  +'但“B 线用户”不等于“A 线完全未达成”：<b>720 分在第二批次遇到 721 的线滑下来，第三批次竞争力仍然很足</b>；'
+  +'也有人看不上分到的初中对应学校，宁愿第三批次自己投；还有分数段在第二批次属于真空、没有可填学校。'
+  +'这几种状态不能混算。</div>'
+  +'<div class="small" style="margin-top:10px">你现在属于哪一种？</div>'
+  +'<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">';
+ opts.forEach(function(o){
+  var on=(B2SEL===o[0]);
+  h+='<button type="button" onclick="setB2(\''+o[0]+'\')" style="width:calc(50% - 4px);padding:9px 7px;border-radius:9px;cursor:pointer;text-align:left;'
+    +'border:1px solid '+(on?'#1D3E6B':'#D8E0EA')+';background:'+(on?'#1D3E6B':'#fff')+';'
+    +'color:'+(on?'#fff':'#33475F')+';font-family:inherit;font-size:11.5px;line-height:1.5">'
+    +'<b style="display:block;font-size:12.5px">'+o[1]+'</b><span style="opacity:.85">'+o[2]+'</span></button>';
+ });
+ h+='</div>';
+ h+='<div style="margin-top:11px;padding:11px;border-radius:10px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:12.5px;line-height:1.85;color:#33475F">'
+  +'<b>'+b2State().t+'</b>　'+b2State().s+'</div>';
+ h+='<div class="small" style="margin-top:9px">把第二批次算准（第 1 位谁、第 2/3 格怎么留），去 A 版用你本校名额池逐格算；B 页只处理第三批次六格，不再替你猜一个 A 线概率。</div></div>';
+ return h;
 }
 function render1(){
   const r=rankOf(SCORE), g=grade(SCORE);
@@ -581,7 +601,7 @@ function render1(){
    +'<div class="hot"><b>'+ph+'</b><span>上方 20 分内（可冲）</span></div>'
    +'<div><b>'+pf+'</b><span>高 20 分以上</span></div></div>';
   h+='<div class="small" style="margin-top:9px">2026 实线口径下你够得着 <b>'+ok26+'</b> 所，换成 2027 推算线（区间下沿）是 <b>'+ok27+'</b> 所，'+ddTxt+'；按推算线中点算是 <b>'+po+'</b> 所。'
-   +'<br>推算线按该校 2024–2026 三年最低分与位次外推，每校附一个波动区间；区间宽于 60 分的，可报清单里会提示只看实线。官方计划发布后以官方为准。</div>';
+   +'<br>推算线按该校 2024–2026 三年最低分与位次外推，每校附一个波动区间；区间宽于 60 分的，可报清单里会提示只看实线。当年官方计划发布后以官方为准。</div>';
   h+='</div>';
   h+=b2Card();
   h+='<div class="card"><div class="title"><i>4</i>再看懂一条：梯度保护</div>'
@@ -716,11 +736,12 @@ function buildPlan(mode){
   const low2=all.filter(function(x){return x.g>=g+2&&pLow(x)>=SCORE-55}).sort(function(a,b){return ((b.disp<60?1:0)-(a.disp<60?1:0))||((b.q||0)-(a.q||0))});
   for(let pos=1;pos<=6;pos++){
     let cand=[];
-    if(pos===1){cand=(mode==="A")?same.filter(function(x){return x.disp<60&&SCORE>=pKey(x)-8&&SCORE>=pLow(x)}).sort(function(a,b){return ((b.p==="公办"?1:0)-(a.p==="公办"?1:0))||(pKey(b)-pKey(a))}):same.filter(function(x){return x.vil>=2&&x.disp<60&&SCORE>=pKey(x)+6});if(!cand.length)cand=(mode==="A")?same.filter(function(x){return x.disp<60&&SCORE>=pKey(x)}):same.filter(function(x){return x.vil>=2&&x.disp<60});}
+    if(pos===1){cand=(mode==="A")?same.filter(function(x){return x.disp<60&&SCORE>=pKey(x)-8&&SCORE>=pLow(x)}).sort(function(a,b){return (areaRank(a.d)-areaRank(b.d))||((b.p==="公办"?1:0)-(a.p==="公办"?1:0))||(pKey(b)-pKey(a))}):same.filter(function(x){return x.vil>=2&&x.disp<60&&SCORE>=pKey(x)+6}).sort(function(a,b){return (areaRank(a.d)-areaRank(b.d))||(pKey(b)-pKey(a))});if(!cand.length)cand=(mode==="A")?same.filter(function(x){return x.disp<60&&SCORE>=pKey(x)}):same.filter(function(x){return x.vil>=2&&x.disp<60});}
     else if(pos<=3) cand=same.filter(function(x){return x.vil>=pos&&SCORE>=pLow(x)});
     else if(pos===4) cand=low1;
     else if(pos===5) cand=low1.concat(low2);
     else cand=low2.concat(low1);
+    cand=cand.filter(function(x){return x.vil>=pos||x.g>g;});
     let got=null;
     for(let k=0;k<cand.length;k++){
       const x=cand[k];
@@ -730,8 +751,8 @@ function buildPlan(mode){
     }
     if(!got){for(let k=0;k<cand.length;k++){if(!used[cand[k].n]){got=cand[k];break;}}}
     if(!got){
-      let rest=all.filter(function(x){return !used[x.n]&&x.g<=g+1&&pLow(x)<=SCORE&&(!out.length||pKey(x)<=pKey(out[out.length-1]))}).sort(function(a,b){return pKey(b)-pKey(a)});
-      if(!rest.length) rest=all.filter(function(x){return !used[x.n]&&x.g<=g+1&&(!out.length||pKey(x)<=pKey(out[out.length-1]))}).sort(function(a,b){return pKey(b)-pKey(a)});
+      let rest=all.filter(function(x){return !used[x.n]&&(x.vil>=pos||x.g>g)&&x.g<=g+1&&pLow(x)<=SCORE&&(!out.length||pKey(x)<=pKey(out[out.length-1]))}).sort(function(a,b){return pKey(b)-pKey(a)});
+      if(!rest.length) rest=all.filter(function(x){return !used[x.n]&&(x.vil>=pos||x.g>g)&&x.g<=g+1&&(!out.length||pKey(x)<=pKey(out[out.length-1]))}).sort(function(a,b){return pKey(b)-pKey(a)});
       if(rest.length)got=rest[0];
     }
     if(!got)break;
@@ -835,10 +856,15 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  for(i=0;i<n;i++){dcp+='第 '+rows[i].pos+' 位贡献 '+Math.round(contrib[i]*100)+'%'+(i===n-1?'。':'，');}
  dcp+='算法是逐位独立近似 P=1-(1-p1)(1-p2)…(1-p'+n+')，可以手算复核。同一年各校难度是联动的（一起抬、一起降），独立假设会高估，真实值通常还要低 3—6 个百分点；六格比三格摊得更开，这个折损也更明显。';
  h+='<div style="margin-bottom:8px;"><b>把握度怎么来的</b>　'+dcp+'</div>';
- var eff6=Math.round(Math.min(99,PALL*100)*(1-B2P));
- h+='<div style="margin-bottom:8px;"><b>先扣掉第二批次这一刀</b>　你有名额分配资格，第二批次有 <b>'+Math.round(B2P*100)+'%</b> 的概率先把人提走，提走则这套六格全部作废。'
-   +'把这刀扣掉后，这套编排真正生效的把握是 <b>'+eff6+'%</b>（'+Math.min(99,Math.round(PALL*100))+'% × '+Math.round((1-B2P)*100)+'%）。'
-   +(B2P>=0.55?'这个数说明：六格排得再漂亮，也在赌第二批次没录。先去 A 版把第二批次三格算清楚，再回来排这六格。':'这一档下六格多半真的会轮到，值得细排。')+'</div>';
+ var baseP=Math.min(99,Math.round(PALL*100));
+ var st=b2State();
+ var verdict='';
+ if(B2SEL==='wait')verdict='A 结果还没定，这是“B 真轮到时”的条件值，不是最终录取概率；先把 A 的第二批次结果等出来。';
+ else if(B2SEL==='unknown')verdict='你还没选第二批次状态。先回上一张卡选清楚，再把这个数当结论。';
+ else if(B2SEL==='give')verdict='按“已录但放弃”处理：完成放弃确认后，B 才进入第三批次；放弃前这套仍不生效。';
+ else verdict='B 已进入第三批次，这个数就是六格的合成把握；不再是“先乘一个 A 线概率”的数。';
+ h+='<div style="margin-bottom:8px;"><b>这套六格在 B 轮到时</b>　合成把握约 <b>'+baseP+'%</b>。算法仍是逐位独立近似 P=1-(1-p1)(1-p2)…(1-p'+n+')，同一年各校难度联动，真实值通常还要低 3—6 个百分点。'
+   +'<br>'+verdict+'</div>';
 
  /* 最大风险 */
  var rk='';
@@ -910,15 +936,26 @@ function renderPlan(list,title,note,sib,sibLabel){
   h+='</div>';
   return h;
 }
+function v6Card(){
+ return '<div class="card" style="margin-top:12px"><div class="title"><i>V6</i>v6 区域约束 · 不硬凑六格</div>'
+ +'<div class="small" style="line-height:1.9">v6 全量复算 1,386 档：第 1 志愿落远区 <b>8.9%</b>，前 3 含远区 <b>30.8%</b>，同区少于 2 所 <b>46.1%</b>，不足 6 个有效志愿 <b>33.5%</b>，仅提示位 <b>11.8%</b>，vil 违规 <b>0</b>。'
+ +'这些不是算法 bug，是“本区资源就这么多”的真实约束。</div>'
+ +'<div class="small" style="margin-top:8px">所以本页：第 1 位优先同区/邻区，不为了填满硬塞远区；同区校不足时允许少于 6 格；远区校仍可报，但不放在第 1 位当“定调位”。</div></div>';
+}
 function render4(){
   let h='<div class="card"><div class="title"><i>5</i>两套编排</div>';
   if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$("b4").innerHTML=h+'</div>';return;}
   const A=buildPlan('A'),B=buildPlan('B');
-  h+='<div style="margin-bottom:10px;padding:10px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #EFD3A4;font-size:11.8px;line-height:1.8;color:#8A5A10;">'
-   +'<b>前提没定，这套编排就先别抄。</b> 第二批次（名额分配）在前，'
-   +'按你上一页自评的档位，被提走的概率约 <b>'+Math.round(B2P*100)+'%</b>——被提走，下面两套六格全部作废。'
-   +'第二批次怎么填，去 A 版算，这页没有你本校的名额池数据。</div>';
+  var st=b2State();
+  var wbg='#FFF8EA',wbd='#EFD3A4',wcl='#8A5A10',wtxt='';
+  if(B2SEL==='unknown'){wtxt='<b>先回第 1 页选第二批次状态。</b> 未选之前，下面两套只是占位演示，不要直接抄。';}
+  else if(B2SEL==='wait'){wtxt='<b>A 结果还没出，下面两套只能当预案。</b> '+st.t+'：'+st.s+' A 结果出来后再决定是否启用。';}
+  else if(B2SEL==='give'){wtxt='<b>按“已录但放弃”处理。</b> 只有完成放弃/不注册确认，下面两套才进入第三批次；放弃前不要用。';}
+  else if(B2SEL==='no'){wtxt='<b>A 已明确未录，B 六格正常生效。</b> 下面两套按第三批次梯度、末位志愿序号和 2027 推算线排。';}
+  else if(B2SEL==='none'){wtxt='<b>不参加名额分配，B 六格直接生效。</b> 没有第二批次占位，不需要再乘 A 线概率。';}
+  h+='<div style="margin-bottom:10px;padding:10px 12px;border-radius:9px;background:'+wbg+';border:1px solid '+wbd+';font-size:11.8px;line-height:1.8;color:'+wcl+';">'+wtxt+'</div>';
   h+='<div class="small" style="margin-bottom:10px">两套都遵守同一条铁律：<b>梯度从高到低排，后面的志愿只会更"容易录"</b>。反过来的写法，会在前面就被低一档的学校收走。</div>';
+  h+=v6Card();
   h+=posPow6(SCORE,A);
   h+=renderPlan(A,'甲 · 第 1 位先吃掉同梯度最靠前的那所','愿意在该梯度内拼第 1 志愿',B,'乙');
   h+=renderPlan(B,'乙 · 第 1、2 位放在"能延到第 2 志愿"的校','更稳，但可能错过最靠前的那所',A,'甲');
@@ -955,10 +992,35 @@ function render5(){
   h+='</div>';
   $("b5").innerHTML=h;
 }
+function render6(){
+  var h='<div class="card"><div class="title"><i>6</i>2027 逐校趋势 · 169 校全量</div>';
+  h+='<div class="small" style="line-height:1.9">169 校全量：<b>四年齐全</b>的按原趋势口径判涨跌；缺 2024/2025、或民办/中外数据不全的，<b>只给区间参考，不强行编趋势</b>。缺年标“区间参考”，2026 实线仍照常显示。</div>';
+  var good=0,ref=0;
+  TREND169.forEach(function(x){if(x[4]&&x[5]&&x[6])good++;else ref++;});
+  h+='<div class="small" style="margin-top:8px">四年齐全 '+good+' 所；缺一年以上 '+ref+' 所。下面的排序按 2027 推算线从高到低，只作查校，不作为录取概率。</div>';
+  var byD={};TREND169.forEach(function(x){(byD[x[2]]=byD[x[2]]||[]).push(x);});
+  Object.keys(byD).sort().forEach(function(d){
+    var list=byD[d].sort(function(a,b){return b[7]-a[7]});
+    h+='<div class="sec"><b>'+esc(d)+'</b><span>'+list.length+' 所</span></div>';
+    list.forEach(function(x){
+      var full=!!(x[4]&&x[5]&&x[6]);
+      var tag=full?'<span class="tag t-ok">四年可判</span>':'<span class="tag t-warn">区间参考</span>';
+      if(x[8]>=60)tag+='<span class="tag t-warn">跨度大，只看实线</span>';
+      if(x[1]==='民办'||x[1]==='中外合作')tag+='<span class="tag t-na">'+x[1]+'</span>';
+      var hw=x[8]>0?Math.round(x[8]/2):0;
+      h+='<div class="kv" style="align-items:flex-start"><span style="flex:1;padding-right:8px">'+esc(x[0])+' '+tag
+       +'<div class="small" style="margin-top:2px">2024 '+(x[4]||'—')+' / 2025 '+(x[5]||'—')+' / 2026 '+x[6]+'</div></span>'
+       +'<b style="white-space:nowrap;text-align:right">2027 约 '+Math.round(x[7])+(hw?' ±'+hw:'')+'</b></div>';
+    });
+  });
+  h+='<div class="small" style="margin-top:10px">口径：v6 全量 1,386 档＝11 区×126 个分数（500—750，每 2 分一档）；另一张 561 档是 5 分一阶汇总，不混用。民办/中外没有四年连续数据，不把“补出来的趋势”写成实线。</div>';
+  h+=DISC;
+  h+='</div>';$("b6").innerHTML=h;
+}
 function render(){
   MYQ=$("qd").value; IDS=$("ids").value;
   SCORE=parseInt($("sc").value,10); if(!(SCORE>=400&&SCORE<=800))SCORE=0;
-  render1();render2();buildV3();render4();render5();
+  render1();render2();buildV3();render4();render5();render6();
 }
 
 
@@ -1040,7 +1102,7 @@ function render(){
     const t=e.target.closest(".tab");if(!t)return;
     [].forEach.call(this.querySelectorAll(".tab"),function(x){x.classList.remove("on")});
     t.classList.add("on");
-    for(let i=1;i<=5;i++){$("b"+i).classList.toggle("hide",String(i)!==t.dataset.t)}
+    for(let i=1;i<=6;i++){$("b"+i).classList.toggle("hide",String(i)!==t.dataset.t)}
   });
   ["qd","ids","sc"].forEach(function(id){$(id).addEventListener("change",render);$(id).addEventListener("input",render);});
   render();
@@ -1049,7 +1111,6 @@ function render(){
 
 <script>
 window.__CNT__={ns:"gzmanking-zk2027",key:"b-main",label:"B版正式"};
-window.__BAIDU__="657f9aaacd4570ba9d50db0fac57ed13";
 (function(){
   function show(n){
     var el=document.getElementById("vv");
@@ -1064,8 +1125,6 @@ window.__BAIDU__="657f9aaacd4570ba9d50db0fac57ed13";
   }
   setTimeout(function(){
     if(!window.__CNT_SKIP__)hit(window.__CNT__||{ns:"gzmanking-zk2027",key:"b-main"});
-    var id=window.__BAIDU__;
-    if(id){var t=document.createElement("script");t.src="https://hm.baidu.com/hm.js?"+id;t.async=true;document.head.appendChild(t);}
   },1500);
 })();
 </script>
