@@ -307,7 +307,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">B.V030#030.20261215.FREE · 合规标注 C1</div>
+        <div id="ver">B.V031#031.20261215.FREE · 合规标注 C1</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据取自广州市招考办公开结果：2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
         <div style="margin-top:4px" id="legal">非官方声明：本页与广州市教育局、广州市招生考试委员会办公室无隶属、授权或合作关系；本页只使用 2026 及以前实际录取分数，不猜下一年的分数线，不构成录取承诺。<br>隐私：本页不收集姓名、手机号、学籍号；分数、区、身份仅在本机计算。不使用访问码；访问计数仅记录累计次数，不用于身份识别。<br><b>隐私政策：</b><a href="https://gz-assistant-legal.pages.dev/privacy.html" style="color:inherit;text-decoration:underline" rel="noopener">查看全文</a></div>
@@ -531,7 +531,7 @@ function ruleCard(){
   +'<br><b>把握度</b>　这一格轮到你、且分数够的单格概率，逐格独立近似相加；同一年各校难度联动，真实值通常比它低 3—6 个百分点。'
   +'<br><b>有效票 / 废票</b>　轮得到是有效票；同梯度、且它的录取位次在你这一位之前，就是废票，不计入把握度。'
   +'<br><b>锁死位</b>　你的梯度高于该校，放这一格就被提走，后面全部作废——第三批“高分低录”最常见的就是这里。'
-  +'<br><b>止损位</b>　第 4 位以后，作用不是“再中一次”，而是定死你最少落到哪一档。'
+  +'<br><b>止损位</b>　第 4 位以后，作用不是“再中一次”，而是把底线定在你最少落到哪一档。'
   +'</div></div>';
 }
 /* 第二批次不是一道固定概率题：被录且报到，才不再参加后续投档；
@@ -1178,7 +1178,7 @@ function ruleCard(){
  +'<br><b>历史达线率</b>　过去有效年份里，你的分数达到当年最低分的年数，例如“3/3 年达线”“2/3 年达线”。它只统计已发生的年份，不是未来录取概率，也不承诺录取。'
  +'<br><b>有效票 / 废票</b>　轮得到是有效票；同梯度、且它的录取末位在你这一位之前，就是废票。'
  +'<br><b>锁死位</b>　你的梯度高于该校，放这一格就被提走，后面全部作废——第三批“高分低录”最常见的就是这里。'
- +'<br><b>止损位</b>　第 4 位以后，作用不是“再中一次”，而是定死你最少落到哪一档。'
+ +'<br><b>止损位</b>　第 4 位以后，作用不是“再中一次”，而是把底线定在你最少落到哪一档。'
  +'</div></div>';
 }
 function judge(x,score,pos){
@@ -1339,7 +1339,7 @@ function posPow6(SCORE,plan1){
  h+='第 1 位能放这一档 2026 最低分最高的那所（<b>'+Math.round(mx1)+' 分</b>）；第 2 位最高只能放到 <b>'+Math.round(mx2)+' 分</b> 的校。';
  if(gap12>0)h+='两者差 <b>'+gap12+' 分</b>，这 '+gap12+' 分不是你选出来的，是录取末位规则筛出来的。';
  h+='第 3 位再降 '+Math.max(0,gap23)+' 分，第 4—6 位只能跨到下一梯度去找人。';
- h+='</div><div style="margin-top:9px;color:#7A8598;">结论：第 1、2 志愿是真正在竞争的两位，第 3 位是过渡，第 4—6 位的作用是兜底，定死你最少落到哪一档。</div></div>';
+ h+='</div><div style="margin-top:9px;color:#7A8598;">结论：第 1、2 志愿是真正在竞争的两位，第 3 位是过渡，第 4—6 位的作用是兜底，把底线定在你最少落到哪一档。</div></div>';
  return h;
 }
 function renderPlan(list,title,note,sib,sibLabel){
@@ -1552,11 +1552,11 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  var span=Math.max(0,rows[0].key-rows[rows.length-1].key);
  var h='<div style="margin-top:11px;padding:12px 14px;background:#FBF7EF;border:1px solid #E7DECD;border-radius:9px;line-height:1.9;font-size:11.8px;color:#3A4A5C;">';
  h+='<div style="font-weight:700;color:#B08A3E;font-size:11px;letter-spacing:.06em;margin-bottom:7px;">为什么这样排 · '+label+'　从第 1 位到第 6 位，2026 最低分一共拉开 '+span+' 分</div>';
- h+='<div style="margin-bottom:8px;"><b>排法</b>　六格按 2026 最低分从高到低放；先看档，再看它录到第几志愿。分数只算你和 2026 最低分的差，不折成概率。</div>';
+ h+='<div style="margin-bottom:8px;"><b>排法</b>　六格按 2026 最低分从高到低放；先看档，再看它录到第几志愿。分数只算你和 2026 最低分的差，不折成把握。</div>';
  for(i=0;i<rows.length;i++){
   var r=rows[i],col=(r.k==='dead'?'#8E2F25':(r.k==='safe'?'#1D3E6B':(r.d<0?'#8A5A10':'#1F5638'))),say;
   if(r.k==='dead')say='你比它低 '+(-r.d)+' 分；同一档里它第 '+r.vil+' 志愿就录满，你放第 '+r.pos+' 位轮不到。';
-  else if(r.k==='safe')say='你比它高 '+r.d+' 分，而且比它高一档；放第几志愿都会录你，但放在前面会提前结束。';
+  else if(r.k==='safe')say=(r.pos<=3?'你比它高 '+r.d+' 分，而且比它高一档；放第几志愿都会录你，但放在前三位会提前结束。':'你比它高 '+r.d+' 分，而且比它高一档；这一格是兜底，一定会录你。');
   else if(r.d<0)say='你比它低 '+(-r.d)+' 分，这一格是冲高，只能按 2026 实际线看。';
   else if(r.d<=4)say='你只高 '+r.d+' 分，余量很薄，它抬 '+(r.d+1)+' 分就够不着了。';
   else if(r.d<=15)say='你高 '+r.d+' 分，有点余量，但不厚。';
@@ -1594,7 +1594,7 @@ function posPow6(SCORE,plan1){
  h+='<div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:11.8px;">';
  if(gap12>0){h+='第 1 位最高能放这一档 2026 最低分最高的那所（<b>'+Math.round(mx1)+' 分</b>）；第 2 位最高只能放到 <b>'+Math.round(mx2)+' 分</b>。两者差 <b>'+gap12+' 分</b>。这 '+gap12+' 分不是你选的，是录取末位筛出来的。';}else{h+='第 1 位和第 2 位最高都能放到 <b>'+Math.round(mx1)+' 分</b>，这一档前两格的上限一样。';}
  h+='第 3 位再降 '+Math.max(0,gap23)+' 分，第 4—6 位只能到下一档去找人。';
- h+='</div><div style="margin-top:9px;color:#7A8598;">结论：第 1、2 位是真正在竞争的两格，第 3 位是过渡，第 4—6 位用来兜底，定死你最少落到哪一档。</div></div>';
+ h+='</div><div style="margin-top:9px;color:#7A8598;">结论：第 1、2 位是真正在竞争的两格，第 3 位是过渡，第 4—6 位用来兜底，把底线定在你最少落到哪一档。</div></div>';
  return h;
 }
 function renderPlan(list,title,note,sib,sibLabel){
@@ -1621,7 +1621,7 @@ function render4(){
  h+=posPow6(SCORE,A);
  h+=renderPlan(A,'甲 · 第 1 位先放同档最靠前的学校','愿意在同一档里拼第 1 志愿',B,'乙');
  h+=renderPlan(B,'乙 · 第 1、2 位放能撑到第 2 志愿的学校','更稳，但可能错过最靠前的那所',A,'甲');
- h+='<div class="small" style="margin-top:4px">排的时候只看四件事：学校在哪一档、2026 年录到第几志愿、招多少人、2026 最低分多少；三年均和达线率放在每一格里做对照。它们不是明年的概率，也不保证录取。真填之前，每一格都拿当年《报考指南》的招生计划核一遍。</div></div>';
+ h+='<div class="small" style="margin-top:4px">排的时候只看四件事：学校在哪一档、2026 年录到第几志愿、招多少人、2026 最低分多少；三年均和达线率放在每一格里做对照。它们不是对明年的判断，也不保证录取。真填之前，每一格都拿当年《报考指南》的招生计划核一遍。</div></div>';
  $('b4').innerHTML=h;
 }
 function render5(){
