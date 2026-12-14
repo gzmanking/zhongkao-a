@@ -445,7 +445,7 @@ function b2(){
   }).join('');
   if(gap.length){
     h+='<div class="sec"><b>差一点够到的（25 分内）</b><span>'+gap.length+' 所</span></div>';
-    h+=gap.map(function(g){return '<div class="rec" style="border-left-color:#E0C9A0;"><div class="r1"><div class="rn">'+esc(g.n)+'</div><div class="rs" style="color:var(--amb);font-size:14px;">差 '+(g.lo-S)+'</div></div><div class="r2">2026 校内最低 '+g.lo+' · 第 '+g.vil+' 志愿录满</div></div>';}).join('');
+    h+=gap.map(function(g){return '<div class="rec" style="cursor:pointer;border-left-color:#E0C9A0;" data-h="'+esc(g.n)+'" data-j="'+esc(X[1])+'" onclick="openSchool(this.dataset.h,this.dataset.j)"><div class="r1"><div class="rn">'+esc(g.n)+'</div><div class="rs" style="color:var(--amb);font-size:14px;">差 '+(g.lo-S)+'</div></div><div class="r2">2026 校内最低 '+g.lo+' · 第 '+g.vil+' 志愿录满 <span style="color:#1F3864;font-weight:700;font-size:10.5px;">三年详情 ›</span></div></div>';}).join('');
   }
   var st=ok.filter(function(r){return hitP(S-r.lo)>=80;}).length,md=ok.filter(function(r){return hitP(S-r.lo)>=50&&hitP(S-r.lo)<80;}).length,rk=ok.length-st-md;
   h+='<div class="sec"><b>够得着的 '+ok.length+' 所里，真正稳的有几所</b></div>';
