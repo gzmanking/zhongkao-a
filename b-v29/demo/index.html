@@ -190,6 +190,10 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
 @keyframes in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
 
+@media (max-width:979px){
+  .tabs{flex-wrap:wrap;overflow:visible;white-space:normal;-webkit-mask-image:none;mask-image:none;gap:3px 6px;}
+  .tab{flex:1 1 30%;min-width:30%;padding:8px 6px;font-size:12.5px;}
+}
 @media (min-width:980px){
   .wrap{padding:22px 24px 70px;}
   .head{padding:28px 28px 22px;}
@@ -847,7 +851,7 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  else h+='<div style="margin-bottom:8px;"><b>有效票 '+eff+' 张</b>　六格都在各自录取位次之内，没有废票。注意：有效不等于会被用到，前面一旦命中，后面的格子不会再看。</div>';
 
  /* 上下限 */
- h+='<div style="margin-bottom:8px;"><b>上限与下限</b>　第 1 位「'+esc(a.x.n)+'」推算 '+a.key+'，你'+(a.d>=0?'高 '+a.d+' 分':'差 '+(-a.d)+' 分')+'——这一格决定了这套最多能拿到多高的学校；第 '+n+' 位「'+esc(z.x.n)+'」推算 '+z.key+'，你'+(z.d>=0?'高 '+z.d+' 分':'差 '+(-z.d)+' 分')+'——'+(z.d>=20?'垫子够厚，是兜底':'垫子偏薄，这一格自己也在赌')+'。两头一定，这套的“最好结果”和“最坏结果”就定了，中间五格只是把这两头之间的落点接住。';
+ h+='<div style="margin-bottom:8px;"><b>上限与下限</b>　第 1 位「'+esc(a.x.n)+'」2026 最低分 '+a.key+'，你'+(a.d>=0?'高 '+a.d+' 分':'差 '+(-a.d)+' 分')+'——这一格决定了这套最多能拿到多高的学校；第 '+n+' 位「'+esc(z.x.n)+'」2026 最低分 '+z.key+'，你'+(z.d>=0?'高 '+z.d+' 分':'差 '+(-z.d)+' 分')+'——'+(z.d>=20?'余量够厚，是兜底':'余量偏薄，这一格自己也在赌')+'。两头一定，这套的“最好结果”和“最坏结果”就定了，中间五格只是把这两头之间的落点接住。';
 
  /* 把握度拆解 */
  var dcp='这套合成把握约 '+Math.min(99,Math.round(PALL*100))+'%：';
@@ -1327,24 +1331,24 @@ function bWhy(list,label,SCORE,sib,sibLabel){
  h+='<div style="font-weight:700;color:#B08A3E;font-size:11px;letter-spacing:.06em;margin-bottom:7px;">这套为什么排成这样 · '+label+'　首尾 2026 最低分差 '+span+' 分</div>';
  h+='<div style="margin-bottom:8px;"><b>排法</b>　六位按 2026 最低分从高到低铺开；每一位先看梯度，再看录取末位。分数只看你与 2026 最低分的分差，不换算成概率。</div>';
  for(i=0;i<rows.length;i++){
-  var r=rows[i],rl=bRole6(r),col=(r.k==='dead'?'#8E2F25':(r.k==='safe'?'#1D3E6B':(r.d<0?'#8A5A10':'#1F5638'))),say;
-  if(r.k==='dead')say='录取末位 '+r.vil+'，同梯度内到第 '+r.vil+' 位就录满；你放第 '+r.pos+' 位轮不到';
-  else if(r.k==='safe')say='你的梯度高于它，放第几志愿都会录；代价是这一格会把你提前提走';
-  else if(r.d<0)say='你差 '+(-r.d)+' 分；这一格是低分去冲，只看 2026 年实际线';
-  else if(r.d<=4)say='你只高 '+r.d+' 分，垫子薄';
-  else if(r.d<=15)say='你高 '+r.d+' 分，是垫子不是堡垒';
-  else say='你高 '+r.d+' 分，分差厚，但会消耗一个前位';
+  var r=rows[i],col=(r.k==='dead'?'#8E2F25':(r.k==='safe'?'#1D3E6B':(r.d<0?'#8A5A10':'#1F5638'))),say;
+  if(r.k==='dead')say='你比 2026 最低分低 '+(-r.d)+' 分；同梯度内到第 '+r.vil+' 位就录满，你放第 '+r.pos+' 位轮不到';
+  else if(r.k==='safe')say='你比 2026 最低分高 '+r.d+' 分；你的梯度也高于它，放第几志愿都会录你，代价是会提前结束投档';
+  else if(r.d<0)say='你比 2026 最低分低 '+(-r.d)+' 分，这一格是明确冲高，只看 2026 年实际线';
+  else if(r.d<=4)say='你只高 '+r.d+' 分，余量很窄，它抬 '+(r.d+1)+' 分就翻盘';
+  else if(r.d<=15)say='你高 '+r.d+' 分，有一定余量，但不厚';
+  else say='你高 '+r.d+' 分，余量较厚，但会占掉一个前位';
   h+='<div style="margin:5px 0;padding-bottom:4px;border-bottom:1px dashed #E7DECD;">'
-   +'<div><span style="display:inline-block;min-width:52px;color:'+col+';font-weight:700;">第 '+r.pos+' 位 · '+rl+'</span><b>'+esc(r.x.n)+'</b></div>'
-   +'<div style="margin-left:52px;color:#5A6A7D">2026最低分 '+r.key+'，你'+(r.d>=0?'高':'低')+Math.abs(r.d)+'分；'+say+'</div></div>';
+   +'<div><span style="display:inline-block;min-width:52px;color:'+col+';font-weight:700;">第 '+r.pos+' 位</span><b style="margin-left:3px">'+esc(r.x.n)+'</b></div>'
+   +'<div style="margin-left:52px;color:#5A6A7D">2026 最低分 '+r.key+'。'+say+'</div></div>';
  }
  h+='<div style="margin-top:8px;"><b>结构</b>　梯度序列 '+rows.map(function(r){return r.g}).join(' / ')+'；'+(inv.length?'有 '+inv.length+' 处倒挂。':'没有倒挂。')+(gaps.length?'第 '+gaps.join('、')+' 位跳档。':'梯度连续，没有跳档。')+'</div>';
- h+='<div style="margin-top:7px;"><b>有效票</b>　'+(rows.length-dead.length)+' 张。'+(dead.length?'第 '+dead.join('、')+' 位是废票，不计入有效位置。':'六格都在各自录取末位之内。')+'</div>';
+ h+='<div style="margin-top:7px;"><b>有效志愿位</b>　'+(rows.length-dead.length)+' 个。'+(dead.length?'第 '+dead.join('、')+' 位轮不到，不计入有效志愿位。':'六格都在各自录取末位之内。')+'</div>';
  var rk='';
  if(inv.length)rk='顺序本身有硬伤：梯度高的校被放到后面，前面一格会先把你提走。';
- else if(dead.length>=2)rk='废票偏多，这套实际只在 '+(rows.length-dead.length)+' 格上竞争。';
- else if(rows[0].d<0)rk='第 1 位低于 2026 最低分，属于明牌冲高；冲不上就由第 2 位定层次。';
- else if(rows[rows.length-1].d<10)rk='最后一位与 2026 最低分的垫子偏薄，前面几格失手时不一定接得住。';
+ else if(dead.length>=2)rk='轮不到的志愿位偏多，这套实际只在 '+(rows.length-dead.length)+' 格上竞争。';
+ else if(rows[0].d<0)rk='第 1 位低于 2026 最低分，是明确冲高；冲不上就由第 2 位定层次。';
+ else if(rows[rows.length-1].d<10)rk='最后一位比 2026 最低分只高一点，余量偏薄，前面几格失手时不一定接得住。';
  else rk='结构上没有硬伤，风险在当年报考热度；本页不预测热度，只把 2026 分差摆出来。';
  h+='<div style="margin-top:7px;"><b>风险</b>　'+rk+'</div>';
  if(sib&&sib.length){
@@ -1368,7 +1372,7 @@ function posPow6(SCORE,plan1){
  h+='第 1 位能放这一档 2026 最低分最高的那所（<b>'+Math.round(mx1)+' 分</b>）；第 2 位最高只能放到 <b>'+Math.round(mx2)+' 分</b> 的校。';
  if(gap12>0)h+='两者差 <b>'+gap12+' 分</b>，这 '+gap12+' 分不是你选出来的，是录取末位规则筛出来的。';
  h+='第 3 位再降 '+Math.max(0,gap23)+' 分，第 4—6 位只能跨到下一梯度去找人。';
- h+='</div><div style="margin-top:9px;color:#7A8598;">结论：第 1、2 志愿是真正在竞争的两位，第 3 位是过渡，第 4—6 位的作用是“止损线”，定死你最少落到哪一档。</div></div>';
+ h+='</div><div style="margin-top:9px;color:#7A8598;">结论：第 1、2 志愿是真正在竞争的两位，第 3 位是过渡，第 4—6 位的作用是兜底，定死你最少落到哪一档。</div></div>';
  return h;
 }
 function renderPlan(list,title,note,sib,sibLabel){
