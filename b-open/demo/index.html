@@ -308,7 +308,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">D.B031#031.DEMO.20261215.FREE · 合规标注 C1</div>
+        <div id="ver">D.B032#032.DEMO.20261215.FREE · 合规标注 C1</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据取自广州市招考办公开结果：2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
         <div style="margin-top:4px" id="legal">非官方声明：本页与广州市教育局、广州市招生考试委员会办公室无隶属、授权或合作关系；本页只使用 2026 及以前实际录取分数，不猜下一年的分数线，不构成录取承诺。<br>隐私：本页不收集姓名、手机号、学籍号；分数、区、身份仅在本机计算。不使用访问码；访问计数仅记录累计次数，不用于身份识别。<br><b>隐私政策：</b><a href="https://gz-assistant-legal.pages.dev/privacy.html" style="color:inherit;text-decoration:underline" rel="noopener">查看全文</a></div>
@@ -1286,7 +1286,7 @@ function sim6(){
   picked.push(x.n);const j=judge(x,SCORE,i+1);let cls={ok:"d-ok",dead:"d-dead",low:"d-low",safe:"d-safe",na:"d-na"}[j.k];
   h+='<div class="vbox"><div style="display:flex;justify-content:space-between;gap:8px"><div style="flex:1">'
    +'<div class="vt">第 '+(i+1)+' 志愿 · 学校第 '+x.g+' 档</div><div class="vn">'+esc(x.n)+'</div>'
-   +'<div class="vd '+cls+'">'+j.t+'</div>'
+   +'<div class="vd '+cls+'">'+j.t+pctHtml(SCORE-x.lo,j.k)+'</div>'
    +'<div style="font-size:10.8px;color:#6B7788;margin-top:3px">2026最低分 '+x.lo+' · 三年均 '+avgTxt(x)+' · 2026年招生计划 '+planTxt(x)+'<br>你比2026最低分 <b>'+(SCORE-x.lo>=0?'+':'')+(SCORE-x.lo)+'分</b> · 比三年均 <b>'+(avg3(x)==null?'—':((SCORE-avg3(x))>=0?'+':'')+fmt1(SCORE-avg3(x))+'分')+'</b><br>2026年 '+lastTxt(x,SCORE)+' · '+hitAllTxt(x,SCORE)+'</div></div>'
    +'<div style="text-align:right;min-width:78px"><div style="font-size:19px;font-weight:800;color:#B03A2E">'+x.lo+'</div><div style="font-size:10px;color:#8A8F98">2026最低分</div><div style="font-size:11px;font-weight:700;color:#1D3E6B;margin-top:2px">三年均 '+avgTxt(x)+'</div></div></div></div>';
  }
@@ -1380,7 +1380,7 @@ function renderPlan(list,title,note,sib,sibLabel){
  let h='<div class="plan"><h4>'+title+'<span>'+note+'</span></h4>';
  for(let i=0;i<list.length;i++){
   const x=list[i],j=judge(x,SCORE,i+1);const cls={ok:"#1F5638",dead:"#8E2F25",low:"#8A5A10",safe:"#1D3E6B"}[j.k];
-  h+='<div class="pe"><b>第 '+(i+1)+' 位</b> '+esc(x.n)+(x.p==="民办"?' <span class="tag t-na">民办</span>':'')+'<span class="r">2026最低分 '+x.lo+' · 三年均 '+avgTxt(x)+' · 招生计划 '+planTxt(x)+' · '+gname(x.g)+'</span><div style="color:#6B7788;font-size:10.5px;margin-top:2px">你比2026最低分 <b>'+(SCORE-x.lo>=0?'高':'低')+Math.abs(SCORE-x.lo)+'分</b> · 你比三年均 <b>'+(avg3(x)==null?'—':(SCORE-avg3(x)>=0?'高':'低')+fmt1(Math.abs(SCORE-avg3(x)))+'分')+'</b><br>2026年 '+lastTxt(x,SCORE)+' · '+hitAllTxt(x,SCORE)+'</div><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+'</div></div>';
+  h+='<div class="pe"><b>第 '+(i+1)+' 位</b> '+esc(x.n)+(x.p==="民办"?' <span class="tag t-na">民办</span>':'')+'<span class="r">2026最低分 '+x.lo+' · 三年均 '+avgTxt(x)+' · 招生计划 '+planTxt(x)+' · '+gname(x.g)+'</span><div style="color:#6B7788;font-size:10.5px;margin-top:2px">你比2026最低分 <b>'+(SCORE-x.lo>=0?'高':'低')+Math.abs(SCORE-x.lo)+'分</b> · 你比三年均 <b>'+(avg3(x)==null?'—':(SCORE-avg3(x)>=0?'高':'低')+fmt1(Math.abs(SCORE-avg3(x)))+'分')+'</b><br>2026年 '+lastTxt(x,SCORE)+' · '+hitAllTxt(x,SCORE)+'</div><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+pctHtml(SCORE-x.lo,j.k)+'</div></div>';
  }
  if(typeof bWhy==='function')h+=bWhy(list,(title||'').split(' · ')[0],SCORE,sib,sibLabel);
  h+='</div>';return h;
@@ -1417,10 +1417,23 @@ function render5(){
  $("b5").innerHTML=h;
 }
 /* ===== 2026 实线版文案覆盖：以本段最后定义为准 ===== */
+function erf(x){var s=Math.sign(x),a=Math.abs(x),t=1/(1+0.3275911*a);
+ var y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-a*a);return s*y;}
+function hitP(d){var z=(d-2.5)/20.2;return Math.max(1,Math.min(99,Math.round(100*0.5*(1+erf(z/Math.sqrt(2))))));}
+function pctHtml(d,kind){
+ if(kind==='dead'||kind==='na')return '';
+ if(kind==='safe')return '<span title="你比学校高一档，按投档规则一定录" style="display:inline-block;margin-left:8px;font-size:10.5px;color:#1F5638;font-weight:700">　按档位：必录</span>';
+ var p=hitP(d),t=p>=80?'稳':(p>=50?'中':'险'),c=p>=80?'#1F5638':(p>=50?'#8A5A10':'#B03A2E');
+ return '<span title="按A线同一算法折算，不是录取承诺" style="display:inline-block;margin-left:8px;font-size:10.5px;color:'+c+';font-weight:700">　按分差约 '+p+'% · '+t+'</span>';
+}
+function pctNote(){
+ return '<div class="small" style="margin:8px 0 10px;padding:9px 11px;border-radius:8px;background:#FBF7EF;border:1px solid #E7DECD;line-height:1.85;color:#5A4A2E"><b>这个百分率怎么来的</b>　用 A 线同一把尺：Δ＝你的分−2026 最低分，按 2.5 分年漂、σ=20.2 折算。Δ=0 约 45%，Δ=20 约 81%，Δ=40 约 97%。它只说明这点分差在往年波动里算厚还是薄，不是明年录不录的承诺。低于 2026 线的格也给百分率，只表示明年线要降到哪一格才够得着，不是明年一定降。</div>';
+}
+
 function ruleCard(){
  return '<div class="card"><div class="title"><i>1</i>先把这几个词弄清楚</div>'
  +'<div class="small" style="line-height:1.95">'
- +'<b>档</b>　全市按分数切成 6 档，2026 年的档线是 712 / 672 / 632 / 592 / 552 / 512。投档先把第 1 档的人全部投完，才轮到第 2 档。学校比你低一档，你放第几志愿都会录；学校和你同一档，才要看志愿顺序。'
+ +'<b>档线</b>　不是录取线，是把全市考生按分数分组的分界。2026 年：712 及以上第 1 档，672–711 第 2 档，632–671 第 3 档，592–631 第 4 档，552–591 第 5 档，512–551 第 6 档。学校“在第 2 档”，是指它 2026 最低分落在这段，不是学校排名。<br>投档先把第 1 档的人全部投完，才轮到第 2 档。学校比你低一档，你放第几志愿都会录；学校和你同一档，才要看志愿顺序。'
  +'<br><b>录取末位</b>　这所学校 2026 年录到第几志愿才满。“第 1 志愿录满”就是第 1 志愿就收满了，放到第 2 位以后轮不到；“第 3 志愿录满”就是前两个志愿没收满，第 3 位还有机会。'
  +'<br><b>2026 最低分</b>　2026 年最后一名被录的人考了多少分。这是实际发生过的线。'
  +'<br><b>三年均</b>　2024、2025、2026 三年最低分的平均。缺哪一年，就只用有的年份，不补 0。它看的是常态，不是一条真实投档线。'
@@ -1474,6 +1487,7 @@ function render1(){
  h+='<div class="kv"><span>全市位次（2026 分数段，含加分）</span><b>约 '+r.toLocaleString()+' 名</b></div>';
  h+='<div class="kv"><span>你所在的档（按 2026 线）</span><b>'+gname(g)+'</b></div>';
  h+='<div class="kv"><span>这一档的起点</span><b>'+(g<=6?G6[g-1]:'低于第六档')+' 分</b></div>';
+ h+='<div class="kv"><span>这一档的分数段</span><b>'+(g<=6?(g===1?'712 分及以上':(G6[g-1]+'–'+(G6[g-2]-1)+' 分')):'512 分以下')+'</b></div>';
  h+='<div class="gbar">';for(let i=1;i<=6;i++){h+='<span style="background:'+gcolor(i)+';opacity:'+(i===g?1:0.42)+'"></span>';}h+='</div>';
  h+='<div class="small">2026 年的六条档线：712 / 672 / 632 / 592 / 552 / 512。你比下一档的线高 <b>'+(g<=6?SCORE-G6[g-1]:0)+'</b> 分。</div>';
  h+='<div style="margin-top:12px;padding:11px;border-radius:10px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:12.5px;line-height:1.8;color:#33475F">';
@@ -1492,7 +1506,7 @@ function render2(){
  const all=pool();
  let h='<div class="card"><div class="title"><i>2</i>可报学校 · 按档分组</div>';
  if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$('b2').innerHTML=h+'</div>';return;}
- h+='<div class="small" style="margin-bottom:8px">按你的身份筛过后，第三批次能报 <b>'+all.length+'</b> 所。每所先看 2026 最低分，再对照三年均；下面写你差多少分、过去几年达没达线。带“外区招生计划”的，是区属校留给外区的名额。</div>';
+ h+='<div class="small" style="margin-bottom:8px">按你的身份筛过后，第三批次能报 <b>'+all.length+'</b> 所。每所先看 2026 最低分，再对照三年均；下面写你差多少分、过去几年达没达线。下面的“第 X 档”是学校 2026 最低分落在哪一段，不是学校排名。带“外区招生计划”的，是区属校留给外区的名额。</div>';
  h+='<div class="small" style="margin-bottom:9px;color:#5F6B7A"><b>先分清两个数：</b>“2026 年招生计划”是这一批次招多少人，不是还剩多少空位；“录取末位”是 2026 年录到第几志愿才满。</div>';
  h+='<div class="small" style="margin-bottom:9px;color:#6B7788">完整三年 <b>'+all.filter(function(x){return n3(x)===3}).length+'</b> 所 · 缺一年 <b>'+all.filter(function(x){return n3(x)===2}).length+'</b> 所 · 只有一年 <b>'+all.filter(function(x){return n3(x)===1}).length+'</b> 所；平均只按有数据的年份算，不补 0。</div>';
  const byG={};all.forEach(function(x){(byG[x.g]=byG[x.g]||[]).push(x);});
@@ -1520,7 +1534,7 @@ function buildV3(){
  let h='<div class="card"><div class="title"><i>3</i>六格诊断</div>';
  if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$('b3').innerHTML=h+'</div>';return;}
  const all=pool().filter(function(x){return x.lo<=SCORE+25}).sort(function(a,b){return b.lo-a.lo});
- h+='<div class="small" style="margin-bottom:9px">下面按你真正想填的顺序，把六格挑出来。每一格会告诉你：能不能投进去、会不会被前面的学校提前接走、分数够不够。下拉里放进比你高 25 分的学校，想试“冲”的可以选。</div>';
+ h+='<div class="small" style="margin-bottom:9px">下面按你真正想填的顺序，把六格挑出来。每一格会告诉你：能不能投进去、会不会被前面的学校提前接走、分数够不够。下拉里放进比你高 25 分的学校，想试“冲”的可以选。卡片上的“学校第 X 档”，是它 2026 最低分落在哪一段，不是学校排名。</div>'+pctNote();;
  for(let i=0;i<6;i++){
   h+='<div class="field" style="margin-bottom:8px"><label>第 '+(i+1)+' 志愿</label><select id="v'+i+'" onchange="sim6()"><option value="">选择高中（也可不填，从后往前少填合规）</option>';
   let curG=0;
@@ -1545,7 +1559,7 @@ function sim6(){
   picked.push(x.n);const j=judge(x,SCORE,i+1);let cls={ok:'d-ok',dead:'d-dead',low:'d-low',safe:'d-safe',na:'d-na'}[j.k];
   h+='<div class="vbox"><div style="display:flex;justify-content:space-between;gap:8px"><div style="flex:1">'
    +'<div class="vt">第 '+(i+1)+' 志愿 · 学校第 '+x.g+' 档</div><div class="vn">'+esc(x.n)+'</div>'
-   +'<div class="vd '+cls+'">'+j.t+'</div>'
+   +'<div class="vd '+cls+'">'+j.t+pctHtml(SCORE-x.lo,j.k)+'</div>'
    +'<div style="font-size:10.8px;color:#6B7788;margin-top:3px">2026 最低分 '+x.lo+' · 三年均 '+avgTxt(x)+' · 2026 年招生计划 '+planTxt(x)+'<br>你比 2026 最低分 <b>'+(SCORE-x.lo>=0?'高':'低')+Math.abs(SCORE-x.lo)+' 分</b> · 比三年均 <b>'+(avg3(x)==null?'—':(SCORE-avg3(x)>=0?'高':'低')+fmt1(Math.abs(SCORE-avg3(x)))+' 分')+'</b><br>2026 年 '+lastTxt(x,SCORE)+' · '+hitAllTxt(x,SCORE)+'</div></div>'
    +'<div style="text-align:right;min-width:78px"><div style="font-size:19px;font-weight:800;color:#B03A2E">'+x.lo+'</div><div style="font-size:10px;color:#8A8F98">2026 最低分</div><div style="font-size:11px;font-weight:700;color:#1D3E6B;margin-top:2px">三年均 '+avgTxt(x)+'</div></div></div></div>';
  }
@@ -1635,7 +1649,7 @@ function renderPlan(list,title,note,sib,sibLabel){
  let h='<div class="plan"><h4>'+title+'<span>'+note+'</span></h4>';
  for(let i=0;i<list.length;i++){
   const x=list[i],j=judge(x,SCORE,i+1);const cls={ok:'#1F5638',dead:'#8E2F25',low:'#8A5A10',safe:'#1D3E6B'}[j.k];
-  h+='<div class="pe"><b>第 '+(i+1)+' 位</b> '+esc(x.n)+(x.p==='民办'?' <span class="tag t-na">民办</span>':'')+'<span class="r">2026 最低分 '+x.lo+' · 三年均 '+avgTxt(x)+' · 招生计划 '+planTxt(x)+' · '+gname(x.g)+'</span><div style="color:#6B7788;font-size:10.5px;margin-top:2px">你比 2026 最低分 <b>'+(SCORE-x.lo>=0?'高':'低')+Math.abs(SCORE-x.lo)+' 分</b> · 你比三年均 <b>'+(avg3(x)==null?'—':(SCORE-avg3(x)>=0?'高':'低')+fmt1(Math.abs(SCORE-avg3(x)))+' 分')+'</b><br>2026 年 '+lastTxt(x,SCORE)+' · '+hitAllTxt(x,SCORE)+'</div><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+'</div></div>';
+  h+='<div class="pe"><b>第 '+(i+1)+' 位</b> '+esc(x.n)+(x.p==='民办'?' <span class="tag t-na">民办</span>':'')+'<span class="r">2026 最低分 '+x.lo+' · 三年均 '+avgTxt(x)+' · 招生计划 '+planTxt(x)+' · '+gname(x.g)+'</span><div style="color:#6B7788;font-size:10.5px;margin-top:2px">你比 2026 最低分 <b>'+(SCORE-x.lo>=0?'高':'低')+Math.abs(SCORE-x.lo)+' 分</b> · 你比三年均 <b>'+(avg3(x)==null?'—':(SCORE-avg3(x)>=0?'高':'低')+fmt1(Math.abs(SCORE-avg3(x)))+' 分')+'</b><br>2026 年 '+lastTxt(x,SCORE)+' · '+hitAllTxt(x,SCORE)+'</div><div style="color:'+cls+';font-size:11px;margin-top:2px">'+j.t+pctHtml(SCORE-x.lo,j.k)+'</div></div>';
  }
  if(typeof bWhy==='function')h+=bWhy(list,(title||'').split(' · ')[0],SCORE,sib,sibLabel);
  h+='</div>';return h;
@@ -1651,7 +1665,7 @@ function render4(){
  else if(B2SEL==='no')wtxt='<b>第二批次没录，这六格是正式方案。</b> 下面两套按档位、录取末位和 2026 最低分排。';
  else if(B2SEL==='none')wtxt='<b>不参加名额分配，这六格直接从第三批次开始。</b> 没有第二批次占位，不用再算 A 线。';
  h+='<div style="margin-bottom:10px;padding:10px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #EFD3A4;font-size:11.8px;line-height:1.8;color:#8A5A10;">'+wtxt+'</div>';
- h+='<div class="small" style="margin-bottom:10px">两套都守同一条：<b>档位从高到低，越往后越容易录</b>。倒过来写，前面就会被低一档的学校接走。</div>';
+ h+='<div class="small" style="margin-bottom:10px">两套都守同一条：<b>档位从高到低，越往后越容易录</b>。倒过来写，前面就会被低一档的学校接走。</div>'+pctNote();
  h+=posPow6(SCORE,A);
  h+=renderPlan(A,'甲 · 第 1 位先放同档最靠前的学校','愿意在同一档里拼第 1 志愿',B,'乙');
  h+=renderPlan(B,'乙 · 第 1、2 位放能撑到第 2 志愿的学校','更稳，但可能错过最靠前的那所',A,'甲');
