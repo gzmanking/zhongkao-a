@@ -1769,6 +1769,8 @@ function diag6(){
  else if(first.v.res<0)add(3,'第 1 位离平均线还差 '+(-first.v.res)+' 分','第 1 位 2026 线 '+first.x.lo+'，你高 '+first.v.d+' 分；但官方说的“平均分”通常比最低分高约 20 分，也就是 '+ (first.x.lo+20) +' 分。你离这条平均线还差 '+(-first.v.res)+' 分，属于踩线，不属于稳。','如果坚持放第 1 位，要接受它抬 '+(-first.v.res+1)+' 分就翻盘；第 2 位必须找 2026 能录到第 2 志愿、且你达线的学校。');
  if(rows.length>1&&(rows[1].v.k==='dead'||rows[1].v.k==='low'||rows[1].v.k==='over')&&first.v.k!=='safe')add(3,'第 2 位接不住第 1 位','第 1 位本来就没中，第 2 位学校 2026 年第 '+rows[1].v.v+' 志愿就录满，或者你根本没达线。前两格等于同一个机会，不是两次。','第 2 位换成 2026 末位志愿 ≥2、且你达线的学校；同档里找末位靠后的，不要找第 1 志愿满的。');
  if(rows.length>1&&(rows[1].v.k==='thin'||rows[1].v.k==='razor')&&first.v.k!=='safe')add(2,'第 2 位接盘也薄','第 2 位学校 2026 线 '+rows[1].x.lo+'，你高 '+rows[1].v.d+' 分，离平均线还差 '+(-rows[1].v.res)+' 分。第 1 位没中，第 2 位也只是踩线，接不住的风险同样高。','第 2 位换成末位志愿更靠后、或你高出 20 分的学校；不要用“同分不同校”当接盘。');
+ if(rows.length>=2&&low.length===rows.length)add(3,'六格全是冲高','六格 2026 全部没达线。这不是“冲一冲”，是六个位置都没有一条能走通的路；按 2026 回放，六格都接不住。','至少把第 4—6 位换成你 2026 达线的学校；先保有一条路，再谈冲。');
+ if(rows.length>=4&&thin.length>=4)add(2,'六格多数是踩线','六格里有 '+thin.length+' 格只比 2026 线高不到 5 分，或离平均线还差一截。每一格都在赌学校不抬分，六格加起来不是六次机会，是六次同样的赌。','把其中两格换成低一档、或末位更靠后的学校，留出真正的余量。');
  if(inv.length)add(2,'有 '+inv.length+' 处倒挂','第 '+inv.join('、')+' 位的学校比前一位高一档。轮到这一位时，前面更高档的人还没投完，这一格基本轮不到；顺序倒了，后面的格也被拖死。','把高一档的学校往前放，或者直接删掉；同一档内再按 2026 线从高到低排。');
  if(maxRun>=4)add(2,'六格有 '+maxRun+' 格挤在同一档','同一档的学校，2026 很多在第 1 志愿就满；你把四格以上都押在同一档，第 2 位以后很容易被“末位已满”卡死。','至少留 1 格给下一档，第 4—6 位按档位往下铺，不要六格都在同一档。');
  if(last&&!(last.v.k==='safe'||last.v.k==='solid'||last.v.k==='ok'))add(3,'最后一位兜不住','最后一位 2026 线 '+last.x.lo+'，你'+(last.v.d<0?'还差 '+(-last.v.d)+' 分':'只高 '+last.v.d+' 分')+'。它既不是低一档，也没留出 20 分余量；前面几格失手，这一格接不住。','最后一位换成比你低一档、或 2026 线至少低 20 分的学校；底线要选你愿意去、且 2026 确实达线的。');
@@ -1840,12 +1842,11 @@ function buildPlan(mode){
  var lower2=all.filter(function(x){return x.g>=g+2&&x.g<=g+3}).sort(function(a,b){return ((a.p==='民办'?1:0)-(b.p==='民办'?1:0))||(b.lo-a.lo)||area(a,b);});
  function pick(cands,pos){for(var i=0;i<cands.length;i++){var x=cands[i];if(used[x.n])continue;if(out.length&&x.lo>out[out.length-1].lo)continue;used[x.n]=1;out.push(x);return x;}return null;}
  if(mode==='A'){
-  pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=1;}),1);
-  pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=2;}).sort(function(a,b){return (b.lo-a.lo)||((b.vil||1)-(a.vil||1))||area(a,b);}),2);
-  if(!pick(same.filter(function(x){return x.lo<=SCORE-1&&(x.vil||1)>=3;}).sort(function(a,b){return (b.lo-a.lo)||((b.vil||1)-(a.vil||1))||area(a,b);}),3))pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=2;}).sort(function(a,b){return (b.lo-a.lo)||area(a,b);}),3);
-  if(!out[3])pick(lower1.filter(function(x){return x.lo<=SCORE-10;}),4);
-  if(!out[4])pick(lower1.concat(lower2).sort(area).filter(function(x){return x.lo<=SCORE-30;}),5);
-  if(!out[5])pick(lower1.concat(lower2).sort(area).filter(function(x){return x.lo<=SCORE-45;}),6);
+  var safe=all.filter(function(x){return x.g>=g&&x.lo<=SCORE-20;}).sort(function(a,b){return ((a.p==='民办'?1:0)-(b.p==='民办'?1:0))||(b.lo-a.lo)||area(a,b);});
+  pick(safe,1);
+  if(!out[0])pick(lower1.filter(function(x){return x.lo<=SCORE-20;}),1);
+  var restSafe=all.filter(function(x){return !used[x.n]&&x.g>=g&&x.lo<=SCORE-20;}).sort(function(a,b){return ((a.p==='民办'?1:0)-(b.p==='民办'?1:0))||(b.lo-a.lo)||area(a,b);});
+  for(var p=2;p<=6;p++){if(!pick(restSafe,p)){var rr=lower1.concat(lower2).filter(function(x){return x.lo<=SCORE-20;}).sort(function(a,b){return (b.lo-a.lo)||area(a,b);});pick(rr,p);}}
  }else{
   var up=same.filter(function(x){return x.lo>SCORE&&x.lo<=SCORE+8;}).sort(function(a,b){return b.lo-a.lo;});
   pick(up,1);
@@ -1896,8 +1897,7 @@ function posPow6(SCORE,plan1){
  var c1=0,c2=0,c3=0,i,x;
  for(i=0;i<same.length;i++){x=same[i];if((x.vil||1)>=3)c3++;else if((x.vil||1)>=2)c2++;else c1++;}
  var max1=0,max2=0,max3=0;
- for(i=0;i<same.length;i++){x=same[i];if(x.lo<=SCORE){if(x.lo>max1)max1=x.lo;if((x.vil||1)>=2&&x.lo>max2)max2=x.lo;if((x.vil||1)>=3&&x.lo>max3)max3=x.lo;}}
- if(plan1&&plan1[0]&&plan1[0].lo)max1=plan1[0].lo;
+ for(i=0;i<same.length;i++){x=same[i];if(x.lo<=SCORE+8){if(x.lo>max1)max1=x.lo;if((x.vil||1)>=2&&x.lo<=SCORE&&x.lo>max2)max2=x.lo;if((x.vil||1)>=3&&x.lo<=SCORE&&x.lo>max3)max3=x.lo;}}
  if(!max1)return '';
  var h='<div style="margin:10px 0 4px;padding:12px 13px;border-radius:10px;background:#fff;border:1px solid #E1E8F2;line-height:1.95;font-size:12px;color:#33475F">';
  h+='<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:7px">六个位次，不是六所学校</div>';
@@ -1923,8 +1923,8 @@ function render4(){
  h+='<div style="margin-bottom:10px;padding:10px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #EFD3A4;font-size:11.8px;line-height:1.8;color:#8A5A10">'+wtxt+'</div>';
  h+='<div class="small" style="margin-bottom:9px;line-height:1.9"><b>先定六个位次，再选学校</b>　第 1 位定盘、第 2 位接盘、第 3 位捡漏、第 4 位止损、第 5 位兜底、第 6 位守底线。你现在在 <b>'+gname(b.g)+' · '+b.label+'</b>，离档线 '+b.dist+' 分；先按这个位置决定第 1 位是“薄定盘”还是“冲高”，再谈学校。</div>';
  h+=posPow6(SCORE,A);
- h+=renderPlan(A,'甲 · 档内先手：第 1 位放本档可及、就近优先，第 2 位接','薄定盘，不主张再冲；接受第 1 位余量薄',B,'乙');
- h+=renderPlan(B,'乙 · 先冲 8 分，再让第 2 位接','第 1 位是明确冲高；第 2 位必须接得住',A,'甲');
+ h+=renderPlan(A,'甲 · 先保结果：第 1 位降一档，按官方 20 分尺','这是压力测试，不是推荐；接受第 1 位就结束',B,'乙');
+ h+=renderPlan(B,'乙 · 档内先手：第 1 位薄定盘，第 2 位接','你当前分数的档内线；接受第 1 位余量薄',A,'甲');
  h+=refNote();
  h+='<div class="small" style="margin-top:8px">真填前每一格都拿当年《报考指南》的招生计划、招生范围核一遍；这里只做位次和分数账，不替当年报考热度下判断。</div></div>';
  $('b4').innerHTML=h;
