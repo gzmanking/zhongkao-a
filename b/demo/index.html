@@ -453,7 +453,8 @@ function rankOf(s){
   }
   return SEG[SEG.length-1][1];
 }
-function sameArea(d){ if(!d)return false; if(d===MYQ)return true; return LAO.indexOf(MYQ)>-1&&LAO.indexOf(d)>-1; }
+function normArea(d){ return String(d||"").replace(/区$/,""); }
+function sameArea(d){ if(!d)return false; var a=normArea(MYQ),b=normArea(d); if(a===b)return true; return LAO.indexOf(a)>-1&&LAO.indexOf(b)>-1; }
 
 function col(s){
   if(IDS==="f"){ if(s.f6)return "f6"; if(s.p==="民办")return s.h6?"h6":null; return null; }
