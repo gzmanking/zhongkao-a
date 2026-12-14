@@ -307,7 +307,7 @@ footer{text-align:center;font-size:10.5px;color:var(--ink3);padding:18px 0 4px;l
         </div>
       </details>
       <footer>
-        <div id="ver">B.V032#032.20261215.FREE · 合规标注 C1</div>
+        <div id="ver">B.V033#033.20261215.FREE · 合规标注 C1</div>
         <div id="vv" style="margin-top:3px"></div>
         <div style="margin-top:4px">数据取自广州市招考办公开结果：2024–2026 录取分数、2026 招生计划、2026 分数段统计表</div>
         <div style="margin-top:4px" id="legal">非官方声明：本页与广州市教育局、广州市招生考试委员会办公室无隶属、授权或合作关系；本页只使用 2026 及以前实际录取分数，不猜下一年的分数线，不构成录取承诺。<br>隐私：本页不收集姓名、手机号、学籍号；分数、区、身份仅在本机计算。不使用访问码；访问计数仅记录累计次数，不用于身份识别。<br><b>隐私政策：</b><a href="https://gz-assistant-legal.pages.dev/privacy.html" style="color:inherit;text-decoration:underline" rel="noopener">查看全文</a></div>
@@ -1404,6 +1404,7 @@ function ruleCard(){
  +'<br><b>2026 最低分</b>　2026 年最后一名被录的人考了多少分。这是实际发生过的线。'
  +'<br><b>三年均</b>　2024、2025、2026 三年最低分的平均。缺哪一年，就只用有的年份，不补 0。它看的是常态，不是一条真实投档线。'
  +'<br><b>分差</b>　你的分减 2026 最低分、再减三年均。正数是你高出多少，负数是你还差多少。'
+ +'<br><b>平均线</b>　官方口径：学校录取平均分通常比最低分高约 20 分。第一志愿最好达到“2026 线 + 20”这条平均线；只比最低分高几分，叫踩线，不叫稳。'
  +'<br><b>达线</b>　你的分够不够当年的最低分。近 3 年 2/3 年达线，就是过去三年有两年够、一年不够；它是已经发生的事，不是对明年的估计。'
  +'</div></div>';
 }
@@ -1454,6 +1455,7 @@ function render1(){
  h+='<div class="kv"><span>你所在的档（按 2026 线）</span><b>'+gname(g)+'</b></div>';
  h+='<div class="kv"><span>这一档的起点</span><b>'+(g<=6?G6[g-1]:'低于第六档')+' 分</b></div>';
  h+='<div class="kv"><span>这一档的分数段</span><b>'+(g<=6?(g===1?'712 分及以上':(G6[g-1]+'–'+(G6[g-2]-1)+' 分')):'512 分以下')+'</b></div>';
+ h+='<div class="kv"><span>你在这一档的位置</span><b>'+bandInfo(SCORE).label+'（离档线 '+bandInfo(SCORE).dist+' 分）</b></div>';
  h+='<div class="gbar">';for(let i=1;i<=6;i++){h+='<span style="background:'+gcolor(i)+';opacity:'+(i===g?1:0.42)+'"></span>';}h+='</div>';
  h+='<div class="small">2026 年的六条档线：712 / 672 / 632 / 592 / 552 / 512。你比下一档的线高 <b>'+(g<=6?SCORE-G6[g-1]:0)+'</b> 分。</div>';
  h+='<div style="margin-top:12px;padding:11px;border-radius:10px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:12.5px;line-height:1.8;color:#33475F">';
@@ -1652,6 +1654,281 @@ function render5(){
  $('b5').innerHTML=h;
 }
 
+
+/* ===== V033 六格位次诊断重写 ===== */
+function bandInfo(s){
+ var g=grade(s);
+ if(g>6)return {g:g,lo:null,hi:null,pct:0,label:'线下',dist:0};
+ var lo=G6[g-1],hi=(g===1?800:G6[g-2]-1);
+ var pct=Math.max(0,Math.min(1,(s-lo)/(hi-lo+1)));
+ var label=pct<0.15?'档底':pct<0.40?'偏下':pct<0.60?'中段':pct<0.85?'偏上':'档顶';
+ return {g:g,lo:lo,hi:hi,pct:pct,label:label,dist:s-lo};
+}
+function roleName(pos){return ['定盘位','接盘位','捡漏位','止损位','兜底位','底线位'][pos-1]||'备用位';}
+function roleTask(pos){
+ return [
+  '第 1 位先把结果定住：选你平均分够得着的学校，不是先选最想去的。',
+  '第 2 位接住第 1 位没中的情况：学校 2026 必须能录到第 2 志愿及以后。',
+  '第 3 位开始捡漏：同档后段，或下一档里末位志愿靠后的学校。',
+  '第 4 位止损：降一档，分数留出余量，别把保底写成冲高。',
+  '第 5 位兜底：再降一档到两档，确保发挥失常也有书读。',
+  '第 6 位底线：你愿意去的最底线，必须 2026 达线，且不是第 1 志愿就满。'
+ ][pos-1]||'';
+}
+function officialNote(){
+ return '<div class="small" style="margin:8px 0 10px;padding:9px 11px;border-radius:8px;background:#F2F6FB;border:1px solid #DCE6F2;line-height:1.85;color:#33475F"><b>先按官方口径校正一件事</b>　广州中考第三批次是“多梯度投档、志愿优先”，不是平行志愿，<b>不能套用“冲—稳—保”</b>。市招考办的原话是：第一志愿按学校录取平均水平（通常比最低分高约 20 分）来选，尽可能“一击必中”；最后志愿要能兜底。所以第 1 位先问“我够不够它的平均线”，不是“我敢不敢冲”。</div>';
+}
+function slotVerdict(x,pos,prev){
+ var d=SCORE-x.lo,v=x.vil||1,g=grade(SCORE),res=SCORE-(x.lo+20),a=avg3(x);
+ var base={d:d,v:v,a:a,res:res,role:roleName(pos),p:hitP(d)};
+ if(x.g<g){
+  return Object.assign(base,{k:'over',code:'over',t:'它比你高一档，2026 线是 '+x.lo+'；你在第 '+pos+' 位，先被更高档的人压住，这一格不是给你的。'});
+ }
+ if(x.g>g){
+  return Object.assign(base,{k:'safe',code:'safe',t:'你比它高一档；按档位规则，放第几志愿都会先录你'+(pos<=3?'，但放在前三位会提前结束':';这一格是兜底。')});
+ }
+ if(d<0){
+  return Object.assign(base,{k:'low',code:'low',t:'2026 年没达线，差 '+(-d)+' 分；这一格是明确冲高，不是定盘。'});
+ }
+ if(v<pos){
+  return Object.assign(base,{k:'dead',code:'dead',t:'同一档，它 2026 年第 '+v+' 志愿就录满；你放在第 '+pos+' 位，轮不到。'});
+ }
+ if(d<5){
+  return Object.assign(base,{k:'razor',code:'razor',t:'同一档，它第 '+v+' 志愿录满；你只高 '+d+' 分，它抬 '+(d+1)+' 分就翻盘。'});
+ }
+ if(res<0){
+  return Object.assign(base,{k:'thin',code:'thin',t:'同一档，它第 '+v+' 志愿录满；你比 2026 线高 '+d+' 分，但离“平均线”（线+20）还差 '+(-res)+' 分，叫踩线，不叫稳。'});
+ }
+ return Object.assign(base,{k:'solid',code:'solid',t:'同一档，它第 '+v+' 志愿录满；你比 2026 线高 '+d+' 分，也过了“线+20”的平均线。'});
+}
+function slotStatus(pos,v,prev,x){
+ if(pos===1){
+  if(v.k==='safe')return {t:'提前结束',tone:'red'};
+  if(v.k==='over'||v.k==='low')return {t:'不是定盘',tone:'red'};
+  if(v.k==='thin'||v.k==='razor')return {t:'薄定盘',tone:'amber'};
+  return {t:'合格定盘',tone:'green'};
+ }
+ if(pos===2){
+  if(v.k==='safe')return {t:'提前落地',tone:'amber'};
+  if(v.k==='dead'||v.k==='low'||v.k==='over')return {t:'接不住',tone:'red'};
+  if(v.k==='thin'||v.k==='razor')return {t:'勉强接',tone:'amber'};
+  return {t:'能接盘',tone:'green'};
+ }
+ if(pos===3){
+  if(prev&&x.g<prev.g)return {t:'倒挂',tone:'red'};
+  if(v.k==='dead'||v.k==='low'||v.k==='over')return {t:'轮不到',tone:'red'};
+  if(v.k==='safe')return {t:'提前落地',tone:'amber'};
+  return {t:'能捡漏',tone:'green'};
+ }
+ if(pos===4){
+  if(v.k==='safe'||v.k==='solid')return {t:'能止损',tone:'green'};
+  if(v.k==='ok'||v.k==='thin'||v.k==='razor')return {t:'止损偏薄',tone:'amber'};
+  return {t:'止损不够',tone:'red'};
+ }
+ if(pos===5){
+  if(v.k==='safe'||v.k==='solid'||v.k==='ok')return {t:'兜得住',tone:'green'};
+  if(v.k==='thin'||v.k==='razor')return {t:'兜底偏薄',tone:'amber'};
+  return {t:'兜不住',tone:'red'};
+ }
+ if(v.k==='safe'||v.k==='solid'||v.k==='ok')return {t:'底线成立',tone:'green'};
+ if(v.k==='thin'||v.k==='razor')return {t:'底线偏薄',tone:'amber'};
+ return {t:'底线不成立',tone:'red'};
+}
+function pathOf(rows){
+ var hit=0,viable=0;
+ for(var i=0;i<rows.length;i++){
+  var r=rows[i],v=r.v;
+  if(v.k==='safe'||(v.d>=0&&v.v>=r.pos)){viable++;if(!hit)hit=r.pos;}
+ }
+ return {hit:hit,viable:viable,waste:hit?rows.length-hit:0};
+}
+function diag6(){
+ var all=window.__POOL3||[],arr=[];
+ for(var i=0;i<6;i++){
+  var el=$('v'+i);if(!el||el.value==='')continue;
+  var x=all[+el.value];if(x)arr.push({x:x,pos:i+1});
+ }
+ if(!arr.length)return '';
+ var rows=arr.map(function(a,i){return {x:a.x,pos:a.pos,v:slotVerdict(a.x,a.pos,i?arr[i-1].x:null)};});
+ var path=pathOf(rows),first=rows[0],last=rows[rows.length-1];
+ var inv=[],sameRun=1,maxRun=1,safe=[],thin=[],dead=[],low=[];
+ for(var k=0;k<rows.length;k++){
+  var r=rows[k],v=r.v;
+  if(k&&r.x.g<rows[k-1].x.g)inv.push(r.pos);
+  if(k&&r.x.g===rows[k-1].x.g){sameRun++;maxRun=Math.max(maxRun,sameRun);}else sameRun=1;
+  if(v.k==='safe')safe.push(r.pos);
+  if(v.k==='thin'||v.k==='razor')thin.push(r.pos);
+  if(v.k==='dead')dead.push(r.pos);
+  if(v.k==='low')low.push(r.pos);
+ }
+ var issues=[];
+ function add(sev,t,b,fix){issues.push({sev:sev,t:t,b:b,fix:fix});}
+ if(rows.length<6)add(2,'只填了 '+rows.length+' 格','空着的格不是“省一个”，是主动放弃一次接住你的机会。后面还有第四批次，但第三批次先少一次机会。','把第 '+(rows.length+1)+' 到第 6 位补上，至少补到下一档能兜住的学校。');
+ if(first.v.k==='safe')add(3,'第 1 位就把你接走了','第 1 位学校比你低一档，按档位规则，你会在第 1 位被它录走；后面 '+(rows.length-1)+' 格排得再漂亮，也不会再看。这不是稳，是提前结束。','如果这个结果你能接受，后面五格可以留空；如果不能，把第 1 位换成同档学校，别用低一档学校“占位”。');
+ else if(first.v.k==='over'||first.v.k==='low')add(3,'第 1 位是冲高，不是定盘','第 1 位 2026 线 '+first.x.lo+'，你的分'+(first.v.d<0?'还差 '+(-first.v.d)+' 分':'只高 '+first.v.d+' 分')+'。官方要第一志愿“一击必中”，这一格按 2026 回放接不住。','要么把它降到第 2 位，要么在第 2 位放一所 2026 能录到第 2 志愿的学校；不要指望第 2 位还是同一档热门。');
+ else if(first.v.res<0)add(3,'第 1 位离平均线还差 '+(-first.v.res)+' 分','第 1 位 2026 线 '+first.x.lo+'，你高 '+first.v.d+' 分；但官方说的“平均分”通常比最低分高约 20 分，也就是 '+ (first.x.lo+20) +' 分。你离这条平均线还差 '+(-first.v.res)+' 分，属于踩线，不属于稳。','如果坚持放第 1 位，要接受它抬 '+(-first.v.res+1)+' 分就翻盘；第 2 位必须找 2026 能录到第 2 志愿、且你达线的学校。');
+ if(rows.length>1&&(rows[1].v.k==='dead'||rows[1].v.k==='low'||rows[1].v.k==='over')&&first.v.k!=='safe')add(3,'第 2 位接不住第 1 位','第 1 位本来就没中，第 2 位学校 2026 年第 '+rows[1].v.v+' 志愿就录满，或者你根本没达线。前两格等于同一个机会，不是两次。','第 2 位换成 2026 末位志愿 ≥2、且你达线的学校；同档里找末位靠后的，不要找第 1 志愿满的。');
+ if(rows.length>1&&(rows[1].v.k==='thin'||rows[1].v.k==='razor')&&first.v.k!=='safe')add(2,'第 2 位接盘也薄','第 2 位学校 2026 线 '+rows[1].x.lo+'，你高 '+rows[1].v.d+' 分，离平均线还差 '+(-rows[1].v.res)+' 分。第 1 位没中，第 2 位也只是踩线，接不住的风险同样高。','第 2 位换成末位志愿更靠后、或你高出 20 分的学校；不要用“同分不同校”当接盘。');
+ if(inv.length)add(2,'有 '+inv.length+' 处倒挂','第 '+inv.join('、')+' 位的学校比前一位高一档。轮到这一位时，前面更高档的人还没投完，这一格基本轮不到；顺序倒了，后面的格也被拖死。','把高一档的学校往前放，或者直接删掉；同一档内再按 2026 线从高到低排。');
+ if(maxRun>=4)add(2,'六格有 '+maxRun+' 格挤在同一档','同一档的学校，2026 很多在第 1 志愿就满；你把四格以上都押在同一档，第 2 位以后很容易被“末位已满”卡死。','至少留 1 格给下一档，第 4—6 位按档位往下铺，不要六格都在同一档。');
+ if(last&&!(last.v.k==='safe'||last.v.k==='solid'||last.v.k==='ok'))add(3,'最后一位兜不住','最后一位 2026 线 '+last.x.lo+'，你'+(last.v.d<0?'还差 '+(-last.v.d)+' 分':'只高 '+last.v.d+' 分')+'。它既不是低一档，也没留出 20 分余量；前面几格失手，这一格接不住。','最后一位换成比你低一档、或 2026 线至少低 20 分的学校；底线要选你愿意去、且 2026 确实达线的。');
+ if(thin.length>=3&&!issues.some(function(z){return z.t.indexOf('平均线')>=0}))add(2,'多数格都是踩线','第 '+thin.join('、')+' 位都只比 2026 线高不到 5 分，或者离平均线还差一截。这种排法看着有六格，实际每一格都在赌学校不抬分。','把其中两格换成末位志愿更靠后、或低一档的学校，留出真正的余量。');
+ if(path.hit){
+  if(path.waste>0&&first.v.k!=='safe')add(1,'第 '+path.hit+' 位就落地，后面 '+path.waste+' 格不会再看','按 2026 数据回放，你会在第 '+path.hit+' 位被录；后面 '+(path.waste)+' 格排了也不会投。不是错，但要知道你买的是一张“第 '+path.hit+' 位结束”的票。','如果第 '+path.hit+' 位的结果你能接受，后面可以精简；如果不能，把第 '+path.hit+' 位之后的学校往前挪，或换掉让你提前落地的低档校。');
+ }else if(path.viable===0)add(3,'六格没有一格接得住','按 2026 数据回放，六格全部轮不到或没达线。这不是“冲得高”，是六个位置都没有一条能走通的路。','先用第 1 位找一所你达线、且 2026 末位 ≥1 的学校；再用第 2 位找末位 ≥2 的；不要六格都写同一档热门。');
+ var sevName={3:['#8E2F25','#FDF0ED'],2:['#8A5A10','#FFF8EA'],1:['#1F5638','#EEF7F1']};
+ var h='<div class="card" style="margin-top:12px"><div class="title"><i>4</i>这一组会怎样走</div>';
+ h+='<div style="padding:10px 12px;border-radius:9px;background:#F4F7FC;border:1px solid #DCE6F2;line-height:1.9;font-size:12px;color:#33475F">';
+ h+='你的位置：<b>'+gname(grade(SCORE))+' · '+bandInfo(SCORE).label+'</b>（离档线 '+bandInfo(SCORE).dist+' 分）。';
+ if(path.hit===1)h+='按 2026 数据回放，<b>第 1 位就接住</b>；后面 '+path.waste+' 格不会再看。';else if(path.hit)h+='按 2026 数据回放，<b>第 '+path.hit+' 位被录</b>；前 '+(path.hit-1)+' 格没接住，后面 '+path.waste+' 格不会再看。';
+ else h+='按 2026 数据回放，<b>六格都接不住</b>。';
+ h+='<br><span style="color:#6B7788">这是用 2026 已发生的线做回放，不是对 2027 的预测；当年报考热度不在这套算法里。</span></div>';
+ if(!issues.length){h+='<div class="info" style="margin-top:10px">六格的位次没有明显硬伤：第 1 位有平均余量，第 2 位能接，后面逐档往下。真填前只需核对招生计划和外区名额。</div>';}
+ else{
+  issues.sort(function(a,b){return b.sev-a.sev}).slice(0,5).forEach(function(z){
+   var c=sevName[z.sev];
+   h+='<div style="margin-top:9px;padding:10px 12px;border-left:3px solid '+c[0]+';border-radius:8px;background:'+c[1]+';line-height:1.85;font-size:11.8px;color:#3A4A5C">'
+    +'<div style="font-weight:700;color:'+c[0]+'">'+z.t+'</div><div>'+z.b+'</div>'
+    +'<div style="margin-top:3px;color:#6B7788"><b>怎么改</b>　'+z.fix+'</div></div>';
+  });
+ }
+ h+='<div class="small" style="margin-top:9px">判定只看三件事：你的档、学校 2026 档、学校 2026 录到第几志愿；当年多少人报它，这里不算，也不猜。</div></div>';
+ return h;
+}
+function buildV3(){
+ var h='<div class="card"><div class="title"><i>3</i>六格诊断</div>';
+ if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$('b3').innerHTML=h+'</div>';return;}
+ var b=bandInfo(SCORE),all=pool().filter(function(x){return x.lo<=SCORE+25}).sort(function(a,b){return b.lo-a.lo});
+ h+='<div style="padding:10px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #EFD3A4;line-height:1.85;font-size:11.8px;color:#7A5310;margin-bottom:9px"><b>你现在的位次</b>　'+gname(b.g)+' · '+b.label+'，离档线 '+b.dist+' 分。第 1 位先定盘，不是先冲；同一档里先看“平均线”，再看“录取末位”。</div>';
+ h+=officialNote();
+ h+='<div class="small" style="margin:2px 0 9px;line-height:1.9"><b>六个位次各有任务</b>　<b>1 定盘</b> 先选你平均够得着的；<b>2 接盘</b> 第 1 位没中时接住；<b>3 捡漏</b> 同档后段/下一档；<b>4 止损</b> 降一档；<b>5 兜底</b> 再降一档；<b>6 底线</b> 你愿意去的最底线。</div>';
+ for(var i=0;i<6;i++){
+  h+='<div class="field" style="margin-bottom:8px"><label>第 '+(i+1)+' 位 · '+roleName(i+1)+'</label><select id="v'+i+'" onchange="sim6()"><option value="">选择高中（也可不填，从后往前少填合规）</option>';
+  var curG=0;
+  for(var k=0;k<all.length;k++){
+   if(all[k].g!==curG){curG=all[k].g;h+='<optgroup label="'+gname(curG)+'">';}
+   h+='<option value="'+k+'">'+esc(all[k].n)+'（2026 线 '+all[k].lo+' · 末位第 '+(all[k].vil||1)+' 志愿）'+(all[k].lo>SCORE?'　比你高 '+(all[k].lo-SCORE)+' 分':'')+'</option>';
+  }
+  if(all.length)h+='</optgroup>';
+  h+='</select></div>';
+ }
+ h+='<div id="r3"></div></div>'+DISC;
+ $('b3').innerHTML=h;window.__POOL3=all;sim6();
+}
+function sim6(){
+ var all=window.__POOL3||[],picked=[],h='',arr=[],i;
+ for(i=0;i<6;i++){var el=$('v'+i);if(!el)continue;var k=el.value;if(k==='')continue;var x=all[+k];if(!x)continue;if(picked.indexOf(x.n)>-1){h+='<div class="vbox"><div class="vt">第 '+(i+1)+' 位 · '+roleName(i+1)+'</div><div class="vn">'+esc(x.n)+'</div><div class="vd d-low">同一所填了两次，这一位无效</div></div>';continue;}picked.push(x.n);arr.push({x:x,pos:i+1});}
+ if(!h&&!arr.length){$('r3').innerHTML='<div class="empty"><b>先在 6 个位次里挑几所</b><span>这里会逐位告诉你：这一格该定盘、接盘、捡漏、止损、兜底还是守底线；选完还会算这套按 2026 回放会走到第几位。</span></div>';return;}
+ var rows=arr.map(function(a,idx){return {x:a.x,pos:a.pos,v:slotVerdict(a.x,a.pos,idx?arr[idx-1].x:null)};});
+ for(i=0;i<rows.length;i++){
+  var r=rows[i],v=r.v,st=slotStatus(r.pos,v,i?rows[i-1].x:null,r.x),cls={green:'d-safe',amber:'d-ok',red:'d-low'}[st.tone];
+  h+='<div class="vbox"><div style="display:flex;justify-content:space-between;gap:8px"><div style="flex:1">'
+   +'<div class="vt">第 '+r.pos+' 位 · '+v.role+' <span class="tag '+(st.tone==='red'?'t-na':(st.tone==='green'?'t-st':'t-wv'))+'">'+st.t+'</span></div>'
+   +'<div class="vn">'+esc(r.x.n)+'</div>'
+   +'<div class="vd '+cls+'">'+v.t+pctHtml(v.d,v.k)+'</div>'
+   +'<div style="font-size:10.8px;color:#6B7788;margin-top:4px;line-height:1.8">2026 线 <b>'+r.x.lo+'</b> · 你 '+(v.d>=0?'+':'')+v.d+' · 平均线(线+20) <b>'+(r.x.lo+20)+'</b> · 你 '+(v.res>=0?'+':'')+v.res+'<br>三年均 '+avgTxt(r.x)+' · 2026 计划 '+planTxt(r.x)+' · 末位第 '+(r.x.vil||1)+' 志愿<br>你放第 '+r.pos+' 位：'+(v.v>=r.pos?'在末位之内':'早于末位，轮不到')+'</div>'
+   +'<div class="small" style="margin-top:5px;color:#7A8598">这一格的任务：'+roleTask(r.pos)+'</div>'
+   +'</div><div style="text-align:right;min-width:78px"><div style="font-size:19px;font-weight:800;color:#B03A2E">'+r.x.lo+'</div><div style="font-size:10px;color:#8A8F98">2026 最低分</div><div style="font-size:11px;font-weight:700;color:#1D3E6B;margin-top:2px">三年均 '+avgTxt(r.x)+'</div></div></div></div>';
+ }
+ $('r3').innerHTML=h+diag6();
+}
+function buildPlan(mode){
+ var all=pool().filter(function(x){return x.lo<=SCORE+8}),g=grade(SCORE),used={},out=[];
+ function area(a,b){return (bArea(a.d)-bArea(b.d))||((b.p==='公办'?1:0)-(a.p==='公办'?1:0))||(b.lo-a.lo)||((b.q||0)-(a.q||0));}
+ var same=all.filter(function(x){return x.g===g}).sort(area);
+ var lower1=all.filter(function(x){return x.g===g+1}).sort(function(a,b){return ((a.p==='民办'?1:0)-(b.p==='民办'?1:0))||(b.lo-a.lo)||area(a,b);});
+ var lower2=all.filter(function(x){return x.g>=g+2&&x.g<=g+3}).sort(function(a,b){return ((a.p==='民办'?1:0)-(b.p==='民办'?1:0))||(b.lo-a.lo)||area(a,b);});
+ function pick(cands,pos){for(var i=0;i<cands.length;i++){var x=cands[i];if(used[x.n])continue;if(out.length&&x.lo>out[out.length-1].lo)continue;used[x.n]=1;out.push(x);return x;}return null;}
+ if(mode==='A'){
+  pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=1;}),1);
+  pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=2;}).sort(function(a,b){return (b.lo-a.lo)||((b.vil||1)-(a.vil||1))||area(a,b);}),2);
+  if(!pick(same.filter(function(x){return x.lo<=SCORE-1&&(x.vil||1)>=3;}).sort(function(a,b){return (b.lo-a.lo)||((b.vil||1)-(a.vil||1))||area(a,b);}),3))pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=2;}).sort(function(a,b){return (b.lo-a.lo)||area(a,b);}),3);
+  if(!out[3])pick(lower1.filter(function(x){return x.lo<=SCORE-10;}),4);
+  if(!out[4])pick(lower1.concat(lower2).sort(area).filter(function(x){return x.lo<=SCORE-30;}),5);
+  if(!out[5])pick(lower1.concat(lower2).sort(area).filter(function(x){return x.lo<=SCORE-45;}),6);
+ }else{
+  var up=same.filter(function(x){return x.lo>SCORE&&x.lo<=SCORE+8;}).sort(function(a,b){return b.lo-a.lo;});
+  pick(up,1);
+  if(!out[0])pick(same.filter(function(x){return x.lo<=SCORE;}),1);
+  pick(same.filter(function(x){return x.lo<=SCORE&&(x.vil||1)>=2;}).sort(function(a,b){return (b.lo-a.lo)||((b.vil||1)-(a.vil||1))||area(a,b);}),2);
+  if(!out[2])pick(same.filter(function(x){return x.lo<=SCORE-1&&(x.vil||1)>=3;}).sort(function(a,b){return (b.lo-a.lo)||((b.vil||1)-(a.vil||1))||area(a,b);}),3);
+  if(!out[3])pick(lower1.filter(function(x){return x.lo<=SCORE-10;}),4);
+  if(!out[4])pick(lower1.concat(lower2).sort(area).filter(function(x){return x.lo<=SCORE-30;}),5);
+  if(!out[5])pick(lower1.concat(lower2).sort(area).filter(function(x){return x.lo<=SCORE-45;}),6);
+ }
+ if(out.length<6){var rest=all.filter(function(x){return !used[x.n];}).sort(area);for(var j=0;out.length<6&&j<rest.length;j++){var x=rest[j];if(!out.length||x.lo<=out[out.length-1].lo){used[x.n]=1;out.push(x);}}}
+ return out;
+}
+function renderPlan(list,title,note,sib,sibLabel){
+ if(!list||!list.length)return '';
+ var rows=list.map(function(x,i){return {x:x,pos:i+1,v:slotVerdict(x,i+1,i?list[i-1]:null)};});
+ var path=pathOf(rows),h='<div class="plan"><h4>'+title+'<span>'+note+'</span></h4>';
+ h+='<div class="small" style="margin-bottom:7px;color:#5F6B7A">按 2026 回放：'+(path.hit?'第 '+path.hit+' 位落地，后面 '+path.waste+' 格不看':'六格都接不住')+'；单格条件能接 '+path.viable+' 格，但回放只走到第 '+(path.hit||0)+' 位。</div>';
+ for(var i=0;i<rows.length;i++){
+  var r=rows[i],v=r.v,st=slotStatus(r.pos,v,i?list[i-1]:null,r.x),col={green:'#1F5638',amber:'#8A5A10',red:'#8E2F25'}[st.tone];
+  h+='<div class="pe"><b>第 '+r.pos+' 位 · '+v.role+'</b> '+esc(r.x.n)+(r.x.p==='民办'?' <span class="tag t-na">民办</span>':'')+'<span class="r">'+st.t+' · 2026 线 '+r.x.lo+' · 平均线 '+(r.x.lo+20)+'</span>'
+   +'<div style="color:#6B7788;font-size:10.5px;margin-top:2px">你比 2026 线 <b>'+(v.d>=0?'高 '+v.d:'低 '+(-v.d))+' 分</b> · 离平均线 <b>'+(v.res>=0?'高 '+v.res:'差 '+(-v.res))+' 分</b> · 末位第 '+v.v+' 志愿 · 你放第 '+r.pos+' 位</div>'
+   +'<div style="color:'+col+';font-size:11px;margin-top:2px">'+v.t+pctHtml(v.d,v.k)+'</div>'
+   +'<div class="small" style="margin-top:4px;color:#7A8598">'+roleTask(r.pos)+'</div></div>';
+ }
+ h+=bWhy(list,title.split(' · ')[0],SCORE,sib,sibLabel);h+='</div>';return h;
+}
+function bWhy(list,label,SCORE,sib,sibLabel){
+ if(!list||!list.length)return '';
+ var rows=list.map(function(x,i){return {x:x,pos:i+1,g:x.g,v:slotVerdict(x,i+1,i?list[i-1]:null)};});
+ var path=pathOf(rows),inv=[],same=0;
+ for(var i=0;i<rows.length;i++){if(i&&rows[i].g<rows[i-1].g)inv.push(rows[i].pos);if(i&&rows[i].g===rows[i-1].g)same++;}
+ var h='<div style="margin-top:10px;padding:11px 13px;background:#FBF7EF;border:1px solid #E7DECD;border-radius:9px;line-height:1.9;font-size:11.8px;color:#3A4A5C">';
+ h+='<div style="font-weight:700;color:#B08A3E;font-size:11px;letter-spacing:.06em;margin-bottom:6px">为什么这样排 · '+label+'</div>';
+ h+='<b>位次</b>　'+rows.map(function(r){return '第 '+r.pos+' 位'+r.v.role.replace('位','');}).join(' → ')+'。';
+ h+='<b>回放</b>　'+(path.hit?'第 '+path.hit+' 位被录，后面 '+path.waste+' 格不会看。':'六格都接不住。')+'<br>';
+ h+='<b>结构</b>　'+(inv.length?'有 '+inv.length+' 处倒挂（第 '+inv.join('、')+' 位）。':'没有倒挂。')+(same?' 有 '+same+' 处同位相邻。':'')+'<br>';
+ h+='<b>关键</b>　第 1 位'+(rows[0].v.k==='thin'||rows[0].v.k==='razor'?'余量薄，不算官方口径的稳。':(rows[0].v.k==='safe'?'直接提前结束。':(rows[0].v.k==='solid'?'过平均线，算合格定盘。':'不是定盘。')))+'第 2 位'+(rows[1]&&(rows[1].v.k==='dead'||rows[1].v.k==='low')?'接不住。':'能接。');
+ if(sib&&sib.length){
+  var diff=[];for(var j=0;j<Math.min(list.length,sib.length);j++){if(list[j].n!==sib[j].n)diff.push('第 '+(j+1)+' 位');}
+  h+='<br><b>与另一套</b>　'+(diff.length?'差在 '+diff.join('、')+'。':'两套学校完全相同，填哪套都一样。');
+ }
+ h+='</div>';return h;
+}
+function posPow6(SCORE,plan1){
+ var all=pool(),g=grade(SCORE),b=bandInfo(SCORE),same=all.filter(function(x){return x.g===g;});
+ if(!same.length)return '';
+ var c1=0,c2=0,c3=0,i,x;
+ for(i=0;i<same.length;i++){x=same[i];if((x.vil||1)>=3)c3++;else if((x.vil||1)>=2)c2++;else c1++;}
+ var max1=0,max2=0,max3=0;
+ for(i=0;i<same.length;i++){x=same[i];if(x.lo<=SCORE){if(x.lo>max1)max1=x.lo;if((x.vil||1)>=2&&x.lo>max2)max2=x.lo;if((x.vil||1)>=3&&x.lo>max3)max3=x.lo;}}
+ if(plan1&&plan1[0]&&plan1[0].lo)max1=plan1[0].lo;
+ if(!max1)return '';
+ var h='<div style="margin:10px 0 4px;padding:12px 13px;border-radius:10px;background:#fff;border:1px solid #E1E8F2;line-height:1.95;font-size:12px;color:#33475F">';
+ h+='<div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:7px">六个位次，不是六所学校</div>';
+ h+='你在<b>'+gname(g)+' · '+b.label+'</b>（离档线 '+b.dist+' 分），这一档有 <b>'+same.length+'</b> 所（2026 有录取记录）。按录取末位拆：<b>'+c1+'</b> 所第 1 志愿满，<b>'+c2+'</b> 所能到第 2 位，<b>'+c3+'</b> 所能到第 3 位及以后。';
+ h+='<div style="margin-top:9px;padding:9px 11px;border-radius:8px;background:#F4F7FC;border:1px solid #E1E8F2;font-size:11.8px">';
+ var gap1=max1-max2,gap2=max2-max3;h+='第 1 位能放本档 2026 线最高的 <b>'+max1+'</b> 分；第 2 位最高还能放到 <b>'+max2+'</b> 分；第 3 位最高放到 <b>'+max3+'</b> 分。'+((gap1||gap2)?'分数上让出 '+(gap1+gap2)+' 分（第 1 到第 2 位 '+gap1+' 分，第 2 到第 3 位 '+gap2+' 分），不是你选的，是“末位志愿”规则筛出来的。':'分数没有让，差的是学校数量：第 1 位 '+c1+' 所，第 2 位 '+c2+' 所，第 3 位 '+c3+' 所。');
+ h+='</div><div style="margin-top:8px;color:#7A8598">第 1、2 位是真正在竞争的两格；第 3 位是过渡；第 4—6 位是把底线往下铺。第 1 位先定盘，第 2 位再接盘，不要把六个位置都写成“冲”。</div>';
+ h+='<div class="small" style="margin-top:8px;padding-top:7px;border-top:1px dashed #DCE6F2;color:#5F6B7A">2026 年第一档线上有 19 所公办校（校区），其中 8 所正好 712 分；广州日报、羊城晚报的录取报道显示，多所 712 分学校是在第 2、3 志愿接住考生。顶部学校也会在第 2、3 位接人，但前提是第 2 位要选“能接”的学校。</div></div>';
+ return h;
+}
+function refNote(){
+ return '<div class="small" style="margin-top:12px;padding:10px 12px;border-radius:8px;background:#F7F7F5;border:1px solid #E2E2DC;line-height:1.8;color:#5F6B7A"><b>这份排法的依据</b>　广州市招考办《2026 年广州市中考志愿填报问答》与《填报志愿简明指引》明确：多梯度投档与平行志愿有本质区别，不能套用“冲—稳—保”；第一志愿按学校录取平均分（通常比最低分高约 20 分）选，力求一击必中；最后志愿要保底。羊城晚报 2026-05-20：同分学校看末位志愿序号，序号越小越热，靠后更适合保底；中分段第一志愿求稳。广州日报/羊城晚报 2026-07-21：19 所公办校上第一档线，8 所 712 分，多所录到第 2/3 志愿。<br><span style="color:#8A8F98">原文：</span><a href="http://gzzk.gz.gov.cn/gkmlpt/content/10/10811/post_10811628.html?jump=true" target="_blank" rel="noopener" style="color:#5B6B7D">市招考办问答</a>　<a href="https://ep.ycwb.com/epaper/xkb/resfile/2026-05-20/T21/xkb20260520T21.pdf" target="_blank" rel="noopener" style="color:#5B6B7D">羊城晚报 2026-05-20</a>　<a href="http://news.dayoo.com/guangzhou/202607/21/139995_54982067.htm" target="_blank" rel="noopener" style="color:#5B6B7D">广州日报 2026-07-21</a></div>';
+}
+function render4(){
+ var h='<div class="card"><div class="title"><i>5</i>两套排法</div>';
+ if(!MYQ||!SCORE){h+='<div class="warn">先选区、填分数。</div>';$('b4').innerHTML=h+'</div>';return;}
+ var A=buildPlan('A'),B=buildPlan('B'),st=b2State(),b=bandInfo(SCORE),wtxt='';
+ if(B2SEL==='unknown')wtxt='<b>先回第 1 页选第二批次结果。</b> 没选之前，下面两套只是演示，不要直接抄。';
+ else if(B2SEL==='wait')wtxt='<b>结果还没出，下面两套先当预案。</b> '+st.t+'：'+st.s;
+ else if(B2SEL==='give')wtxt='<b>按“录了但放弃”处理。</b> 只有完成放弃或不注册确认，下面两套才生效；放弃前不要用。';
+ else if(B2SEL==='no')wtxt='<b>第二批次没录，这六格是正式方案。</b> 下面两套按“位次任务”排，不按“冲稳保”排。';
+ else if(B2SEL==='none')wtxt='<b>不参加名额分配，这六格直接从第三批次开始。</b> 没有第二批次占位，不用再算 A 线。';
+ h+='<div style="margin-bottom:10px;padding:10px 12px;border-radius:9px;background:#FFF8EA;border:1px solid #EFD3A4;font-size:11.8px;line-height:1.8;color:#8A5A10">'+wtxt+'</div>';
+ h+='<div class="small" style="margin-bottom:9px;line-height:1.9"><b>先定六个位次，再选学校</b>　第 1 位定盘、第 2 位接盘、第 3 位捡漏、第 4 位止损、第 5 位兜底、第 6 位守底线。你现在在 <b>'+gname(b.g)+' · '+b.label+'</b>，离档线 '+b.dist+' 分；先按这个位置决定第 1 位是“薄定盘”还是“冲高”，再谈学校。</div>';
+ h+=posPow6(SCORE,A);
+ h+=renderPlan(A,'甲 · 档内先手：第 1 位放本档可及、就近优先，第 2 位接','薄定盘，不主张再冲；接受第 1 位余量薄',B,'乙');
+ h+=renderPlan(B,'乙 · 先冲 8 分，再让第 2 位接','第 1 位是明确冲高；第 2 位必须接得住',A,'甲');
+ h+=refNote();
+ h+='<div class="small" style="margin-top:8px">真填前每一格都拿当年《报考指南》的招生计划、招生范围核一遍；这里只做位次和分数账，不替当年报考热度下判断。</div></div>';
+ $('b4').innerHTML=h;
+}
 
 function render(){
  MYQ=$("qd").value; IDS=$("ids").value; SCORE=parseInt($("sc").value,10); if(!(SCORE>=400&&SCORE<=800))SCORE=0;
